@@ -1,0 +1,61 @@
+# Battle Cats website
+
+Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build step. The owner is a beginner, so keep it simple and explain changes.
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `index.html`, `style.css`, `app.js` | The site |
+| `data/gacha.json` | Generated banner data. Do not edit by hand |
+| `scripts/update_gacha.py` | Downloads `bc-en.yaml` and builds `data/gacha.json` |
+| `tests/test_update_gacha.py` | Updater tests, using made-up banners |
+| `.github/workflows/update-gacha.yml` | Runs the updater every 12 hours, or on demand |
+| `netlify.toml` | Publish folder and the skip-deploy rule |
+
+## Commands
+
+- Preview: `python3 -m http.server`, then open http://localhost:8000 (opening the file directly will not load data)
+- Update data: `pip install pyyaml`, then `python scripts/update_gacha.py`
+- See the source's structure: `python scripts/update_gacha.py --inspect`
+- Test: `python -m unittest discover tests`
+
+Never read all of `bc-en.yaml` into context, and never commit it.
+
+## Status of the source format
+
+The updater was written without access to the live YAML, so its field names were not checked against the real file: `events` (`start_on`, `end_on`, `id`, `name`, `uber`, `guaranteed`, `step_up`, `platinum`), `gacha` (`cats`) and `cats` (`name`, `rarity`). If the layout differs, the script exits with an error and leaves `gacha.json` alone. Delete this section once a real run has been checked.
+
+## data/gacha.json
+
+`{ last_updated, banners: [], permanent: [] }`. `last_updated` is UTC, or null before the first run. `permanent` holds Platinum and Legend Capsules and anything longer than 180 days. Each banner:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique event key from the source |
+| `name` | Short title, from `KNOWN_BANNERS` or the first sentence |
+| `description` | Full text from the source |
+| `start_date`, `end_date` | `YYYY-MM-DD`. Both mean 11:00 AM in the visitor's local time |
+| `guaranteed`, `step_up` | Booleans |
+| `fest_type` | `"uberfest"`, `"epicfest"`, `"superfest"` or null |
+| `uber_rate` | Percent, such as `5.0`, or null |
+| `ubers` | Uber names in the pool |
+
+## Theme
+
+The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStorage` as `bc-theme`. `app.js` works out `--text` and `--on-accent` from them so text stays readable. Other colors in `style.css` derive from these.
+
+## Netlify credits
+
+300 free credits a month at 15 per production deploy is 20 deploys.
+
+- The updater writes only when banner data changes. Banners that merely expired do not count, because the page hides them itself.
+- `netlify.toml` skips the deploy unless a site file changed. A new top-level file the site needs must be added to that `ignore` list.
+- Group site edits into one push.
+
+GitHub may pause scheduled workflows after 60 days without repository activity. Re-enable them on the Actions tab.
+
+## Roadmap
+
+- **v2, Stages tab:** add `<a href="#stages" data-tab="stages">` and `<main class="wrap" data-view="stages">` in `index.html`. `showTab()` handles the switching. Put its data in its own `data/stages.json`.
+- **Later, Seed Tracker tab:** same pattern, using the same `bc-en.yaml`. It needs ordered pools with cat IDs and every rarity, which `gacha.json` leaves out, so write a separate file from the updater.
