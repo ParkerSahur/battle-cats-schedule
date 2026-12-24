@@ -137,8 +137,8 @@ button { font-family: inherit; }
 .cards > p { grid-column: 1 / -1; }
 @media (min-width: 700px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* An odd card out sits in the middle, the same width as the others. */
-  .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+  /* With exactly three cards, the third sits in the middle below the other two. */
+  .cards > .card:last-child:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
 }
 .card {
   position: relative; overflow: hidden; scroll-margin-top: 84px; padding-bottom: 5px;
