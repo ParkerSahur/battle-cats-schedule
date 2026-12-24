@@ -1,0 +1,39 @@
+name: Update gacha schedule
+
+on:
+  schedule:
+    - cron: "0 */12 * * *" # every 12 hours (UTC)
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write # lets the job push data/gacha.json
+
+concurrency:
+  group: update-gacha
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python scripts/update_gacha.py
+      - name: Show the source structure if the update failed
+        if: failure()
+        run: python scripts/update_gacha.py --inspect
+      - name: Commit only if the data changed
+        run: |
+          if [ -z "$(git status --porcelain -- data/gacha.json)" ]; then
+            echo "No changes, so no commit and no Netlify deploy."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gacha.json
+          git commit -m "Update gacha data"
+          git pull --rebase
+          git push
