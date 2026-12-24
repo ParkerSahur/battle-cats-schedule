@@ -13,10 +13,10 @@ function el(tag, className, text) {
 /* ===== Theme ===== */
 const THEME_KEY = "bc-theme";
 const PRESETS = {
-  "Default Black-Blue": { "bg-start": "#05070e", "bg-end": "#0b1e3d", accent: "#4da3ff" },
-  "Midnight Purple": { "bg-start": "#0a0612", "bg-end": "#2a1250", accent: "#b98cff" },
-  "Deep Forest": { "bg-start": "#040b08", "bg-end": "#0d3527", accent: "#4fe0a0" },
-  "Ember": { "bg-start": "#0f0605", "bg-end": "#421410", accent: "#ff8a5c" },
+  "Default Black-Blue": { "bg-start": "#040711", "bg-end": "#0c2454", accent: "#4da3ff" },
+  "Midnight Purple": { "bg-start": "#08040f", "bg-end": "#2b1458", accent: "#c094ff" },
+  "Deep Forest": { "bg-start": "#020a07", "bg-end": "#0b3b2a", accent: "#45e6a5" },
+  "Ember": { "bg-start": "#0e0503", "bg-end": "#4a1a0c", accent: "#ff9552" },
 };
 const DEFAULT_THEME = PRESETS["Default Black-Blue"];
 
@@ -90,6 +90,7 @@ function showTab() {
   const wanted = location.hash.slice(1);
   const current = views.some((v) => v.dataset.view === wanted) ? wanted : views[0].dataset.view;
   for (const view of views) view.hidden = view.dataset.view !== current;
+  $(".site-tabs").hidden = views.length < 2; // only worth showing with a second page
   for (const tab of document.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === current) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
@@ -97,17 +98,17 @@ function showTab() {
 }
 
 /* ===== Gacha schedule ===== */
-const ROTATION_HOUR = 11; // banners change at 11:00 AM local time
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
 const state = { banners: [], query: "", guaranteedOnly: false, open: new Set() };
-let ticking = []; // { banner, node } for every countdown on screen
+const brokenImages = new Set(); // do not retry these every time the list redraws
+let ticking = []; // every countdown and progress bar on the cards
 
-/** "2026-01-31" becomes 11:00 AM on that day in the visitor's own time zone. */
-function rotationTime(date) {
+/** Banners start at 11:00 AM and end at 10:59 AM, in the visitor's own time zone. */
+function rotationTime(date, isEnd) {
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(y, m - 1, d, ROTATION_HOUR);
+  return isEnd ? new Date(y, m - 1, d, 10, 59) : new Date(y, m - 1, d, 11, 0);
 }
 const normalize = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").toLowerCase();
 
@@ -120,49 +121,128 @@ function sectionOf(banner, now) {
 function duration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const [d, h, m] = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60];
-  if (d) return `${d}d ${h}h`;
-  if (h) return `${h}h ${m}m`;
-  return `${m}m ${s % 60}s`;
+  return `${d ? `${d}d ` : ""}${h}h ${m}m ${s % 60}s`;
 }
-function countdownText(banner, now) {
-  if (now < banner.start) return `Starts in ${duration(banner.start - now)}`;
-  if (now < banner.end) return `Ends in ${duration(banner.end - now)}`;
-  return "Ended";
+
+/** Show a countdown. */
+function setClock(node, ms) {
+  const text = duration(ms);
+  if (node.textContent !== text) node.textContent = text;
 }
-const formatDate = (date) => date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
-function makeCard(banner, section, hits) {
-  const card = el("article", "card");
-  const toggle = el("button", "card-toggle");
-  toggle.type = "button";
-  toggle.append(el("span", "card-name", banner.name));
+/** How far through its run a banner is, from 0 to 1. */
+function progress(banner, now) {
+  if (banner.permanent) return 1;
+  return Math.min(1, Math.max(0, (now - banner.start) / (banner.end - banner.start)));
+}
 
-  if (section !== "permanent") {
-    const node = el("span", "countdown", countdownText(banner, Date.now()));
-    toggle.append(node);
-    ticking.push({ banner, node });
+/** Refresh one { banner, clock, bar } entry. */
+function updateTimer({ banner, clock, bar }, now) {
+  if (clock) setClock(clock, (now < banner.start ? banner.start : banner.end) - now);
+  if (bar) bar.style.transform = `scaleX(${progress(banner, now)})`;
+}
+
+const formatDay = (date) => date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const formatTime = (date) => date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const formatMoment = (date) => `${formatDay(date)} · ${formatTime(date)}`;
+const dateRange = (banner) => `${formatDay(banner.start)} to ${formatDay(banner.end)}`;
+
+/** "Fri, Dec 18 · 11:00 AM → Fri, Dec 25 · 10:59 AM" */
+function makeDates(banner) {
+  const line = el("span", "dates");
+  if (banner.permanent) {
+    line.append(el("span", "", `Since ${formatDay(banner.start)}`), el("span", "", "Always available"));
+  } else {
+    line.append(el("span", "", formatMoment(banner.start)), el("span", "", formatMoment(banner.end)));
   }
+  line.lastChild.prepend(el("span", "to", "→ ")); // the arrow wraps with the end date
+  return line;
+}
 
-  const rate = banner.uber_rate != null ? `${banner.uber_rate}% Uber rate` : "";
-  const dates = section === "permanent" ? "" : `${formatDate(banner.start)} to ${formatDate(banner.end)}`;
-  toggle.append(el("span", "dates muted", [dates, rate].filter(Boolean).join(" · ")));
+/** The in-game banner picture, or null when there is none to show. */
+function makeArt(url) {
+  if (!url || brokenImages.has(url)) return null;
+  const frame = el("span", "art");
+  const img = el("img");
+  img.alt = ""; // the title next to it already names the banner
+  img.loading = "lazy";
+  img.referrerPolicy = "no-referrer";
+  img.width = 860;
+  img.height = 240;
+  img.addEventListener("error", () => {
+    brokenImages.add(url);
+    frame.classList.add("broken");
+    frame.closest(".slide")?.classList.remove("has-art");
+  });
+  img.src = url; // set last, so the settings above apply to the request
+  frame.append(img);
+  return frame;
+}
 
+/** Colour group for the rate pill and progress bar. */
+function tierOf(banner) {
+  if (banner.uber_rate >= 95) return "platinum";
+  return banner.uber_rate > 5 ? "boosted" : "standard";
+}
+
+/** The big "9% UBER" pill, or null when the source gives no rate. */
+function makeRate(banner) {
+  return banner.uber_rate == null ? null : el("span", `rate ${tierOf(banner)}`, `${banner.uber_rate}% UBER`);
+}
+
+function makeBadges(banner) {
   const badges = el("span", "badges");
   if (banner.guaranteed) badges.append(el("span", "badge guaranteed", "Guaranteed Uber"));
   if (banner.step_up) badges.append(el("span", "badge step-up", "Step-Up"));
   if (FEST_LABELS[banner.fest_type]) badges.append(el("span", `badge ${banner.fest_type}`, FEST_LABELS[banner.fest_type]));
+  return badges;
+}
+
+function makeCard(banner, section, hits) {
+  const card = el("article", "card");
+  card.dataset.id = banner.id;
+  const toggle = el("button", "card-toggle");
+  toggle.type = "button";
+  const art = makeArt(banner.banner_image);
+  if (art) toggle.append(art);
+  const badges = makeBadges(banner);
   if (hits.size) {
     const [first] = hits;
     badges.append(el("span", "badge match", hits.size === 1 ? `Has ${first}` : `Has ${first} +${hits.size - 1} more`));
   }
-  toggle.append(badges);
+  const head = el("span", "card-head");
+  head.append(el("span", "card-name", banner.name));
+  const rate = makeRate(banner);
+  if (rate) head.append(rate);
+  head.append(badges);
+  toggle.append(head, makeDates(banner));
+  if (banner.description !== banner.name) toggle.append(el("span", "tagline", banner.description));
+
   const total = banner.ubers.length;
-  toggle.append(el("span", "more", total ? `${total} featured Uber${total === 1 ? "" : "s"}` : "Details"));
+  const readout = el("span", "readout");
+  const timer = { banner };
+  if (section === "active" || section === "upcoming") {
+    timer.clock = el("span", "clock");
+    readout.append(el("span", "label", section === "active" ? "Ends in" : "Starts in"), timer.clock);
+  } else {
+    readout.append(el("span", "label", section === "ended" ? "Ended" : "Available"), el("span", "clock", section === "ended" ? formatDay(banner.end) : "Always"));
+  }
+  const more = el("span", "more");
+  more.append(el("span", "label", total ? `${total} Uber${total === 1 ? "" : "s"}` : "Details"), el("span", "chevron"));
+  const foot = el("span", "card-foot");
+  foot.append(readout, more);
+  toggle.append(foot);
+
+  const track = el("span", `progress ${tierOf(banner)}`);
+  track.setAttribute("aria-hidden", "true");
+  timer.bar = el("span");
+  track.append(timer.bar);
+  ticking.push(timer);
+  updateTimer(timer, Date.now());
 
   const body = el("div", "card-body");
   body.id = `ubers-${banner.id}`;
   const inner = el("div", "card-inner");
-  if (banner.description !== banner.name) inner.append(el("p", "muted", banner.description));
   if (total) {
     const list = el("ul", "ubers");
     for (const uber of banner.ubers) list.append(el("li", hits.has(uber) ? "hit" : "", uber));
@@ -181,9 +261,16 @@ function makeCard(banner, section, hits) {
   toggle.setAttribute("aria-controls", body.id);
   toggle.addEventListener("click", () => setOpen(!card.classList.contains("open")));
   setOpen(state.open.has(banner.id));
-  card.append(toggle, body);
+  card.append(toggle, body, track);
   return card;
 }
+
+const EMPTY_TEXT = {
+  active: "No banners are running right now.",
+  upcoming: "No upcoming banners announced yet.",
+  ended: "Nothing has ended in the last few days.",
+  permanent: "No always-available capsules right now.",
+};
 
 function render() {
   const now = Date.now();
@@ -208,29 +295,177 @@ function render() {
 
   const filtering = query || state.guaranteedOnly;
   for (const [name, items] of Object.entries(groups)) {
+    $(`[data-category="${name}"] .count`).textContent = items.length;
     const section = $(`[data-section="${name}"]`);
-    const optional = filtering || name === "ended" || name === "permanent" || !state.banners.length;
-    section.hidden = !items.length && Boolean(optional);
-    $(".count", section).textContent = items.length || "";
+    section.hidden = Boolean(filtering) && !items.length; // matches move up under the search bar
     $(".cards", section).replaceChildren(
       ...(items.length
         ? items.map(({ banner, hits }) => makeCard(banner, name, hits))
-        : [el("p", "muted", name === "active" ? "No banners are running right now." : "No upcoming banners announced yet.")]),
+        : [el("p", "empty muted", EMPTY_TEXT[name])]),
     );
   }
+  highlightTab();
   $("#status").textContent = !filtering ? ""
     : shown ? `${shown} banner${shown === 1 ? "" : "s"} found`
     : "No banners match. Try another name or turn off Guaranteed Only.";
 }
 
+/* ===== Category tabs: shortcuts that scroll to each group ===== */
+let pickedTab = null; // the tab just tapped; it stays lit until the visitor scrolls again
+
+/** Light up the tab for the group being looked at. */
+function highlightTab() {
+  const groups = [...document.querySelectorAll("[data-section]")].filter((g) => !g.hidden);
+  if (!groups.length) return;
+  // A group counts once its top passes this line. Near the end of the page the line
+  // slides down, so the short groups at the bottom each get a turn.
+  const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+  const line = scrollY > 0 ? Math.max(160, innerHeight - remaining) : 160;
+  const passed = groups.filter((g) => g.getBoundingClientRect().top < line);
+  const current = pickedTab ?? (passed.at(-1) ?? groups[0]).dataset.section;
+  const dock = $(".category-tabs");
+  for (const tab of dock.querySelectorAll("[data-category]")) {
+    const selected = tab.dataset.category === current;
+    if (selected && tab.getAttribute("aria-current") !== "true") {
+      // On narrow screens the dock scrolls sideways: keep the lit tab in view.
+      dock.scrollTo({ left: tab.offsetLeft - (dock.clientWidth - tab.offsetWidth) / 2 });
+    }
+    tab.setAttribute("aria-current", selected);
+  }
+}
+
+function setupCategoryTabs() {
+  for (const tab of document.querySelectorAll("[data-category]")) {
+    tab.addEventListener("click", () => {
+      const group = $(`[data-section="${tab.dataset.category}"]`);
+      if (group.hidden) return; // nothing there matches the search
+      pickedTab = tab.dataset.category;
+      group.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+      highlightTab();
+    });
+  }
+  for (const type of ["wheel", "touchstart", "keydown", "mousedown"]) {
+    addEventListener(type, (e) => {
+      if (!e.target.closest?.(".dock")) pickedTab = null;
+    }, { passive: true });
+  }
+  addEventListener("scroll", highlightTab, { passive: true });
+  highlightTab();
+}
+
+/* ===== Spotlight ===== */
+const SLIDE_MS = 5500;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const spot = { banners: [], index: 0, timer: 0, hover: false, focus: false, ticking: [] };
+
+function scheduleSlide() {
+  clearTimeout(spot.timer);
+  if (spot.hover || spot.focus || reducedMotion.matches || spot.banners.length < 2) return;
+  spot.timer = setTimeout(() => showSlide(spot.index + 1), SLIDE_MS);
+}
+
+function showSlide(index) {
+  const count = spot.banners.length;
+  if (!count) return;
+  spot.index = (index + count) % count;
+  document.querySelectorAll(".slide").forEach((slide, i) => slide.classList.toggle("current", i === spot.index));
+  document.querySelectorAll(".dot").forEach((dot, i) => dot.setAttribute("aria-current", i === spot.index));
+  scheduleSlide();
+}
+
+function makeSlide(banner) {
+  const live = banner.section === "active";
+  const slide = el("button", "slide");
+  slide.type = "button";
+  const art = makeArt(banner.banner_image);
+  if (art) {
+    slide.classList.add("has-art");
+    slide.append(art);
+  }
+  const info = el("span", "slide-info");
+  const tags = el("span", "slide-tags");
+  tags.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
+  const rate = makeRate(banner);
+  if (rate) tags.append(rate);
+  tags.append(makeBadges(banner));
+  const headline = el("span", "slide-headline");
+  const clock = el("span", "clock");
+  headline.append(el("span", "slide-name", banner.name), live ? " ends in " : " starts in ", clock);
+  const timer = { banner, clock };
+  spot.ticking.push(timer);
+  updateTimer(timer, Date.now());
+  info.append(tags, headline);
+  if (banner.description !== banner.name) info.append(el("span", "slide-tagline", banner.description));
+  info.append(makeDates(banner));
+  const go = el("span", "go", "→");
+  go.setAttribute("aria-hidden", "true");
+  slide.append(info, go);
+  slide.addEventListener("click", () => jumpTo(banner));
+  return slide;
+}
+
+/** Ongoing banners (ending soonest first), then upcoming ones. Search does not filter these. */
+function buildSpotlight() {
+  const now = Date.now();
+  const inSection = (name) => state.banners.filter((b) => sectionOf(b, now) === name);
+  const showing = spot.banners[spot.index]?.id;
+  for (const b of state.banners) b.section = sectionOf(b, now);
+  spot.banners = [
+    ...inSection("active").sort((a, b) => a.end - b.end),
+    ...inSection("upcoming").sort((a, b) => a.start - b.start),
+  ];
+  spot.ticking = [];
+  $("#spotlight").hidden = !spot.banners.length;
+  $(".slides").replaceChildren(...spot.banners.map(makeSlide));
+  $(".dots").replaceChildren(...spot.banners.map((banner, i) => {
+    const dot = el("button", "dot");
+    dot.type = "button";
+    dot.setAttribute("aria-label", `Show ${banner.name}, ${dateRange(banner)}`);
+    dot.addEventListener("click", () => showSlide(i));
+    return dot;
+  }));
+  $(".spot-nav").hidden = spot.banners.length < 2;
+  showSlide(Math.max(0, spot.banners.findIndex((b) => b.id === showing)));
+}
+
+function setupSpotlight() {
+  const box = $("#spotlight");
+  const pause = (key, value) => { spot[key] = value; scheduleSlide(); };
+  // Touch screens have no hover, so a tap must not leave the slideshow paused.
+  box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pause("hover", true); });
+  box.addEventListener("pointerleave", () => pause("hover", false));
+  box.addEventListener("focusin", (e) => pause("focus", e.target.matches(":focus-visible")));
+  box.addEventListener("focusout", () => pause("focus", false));
+  $("#spot-prev").addEventListener("click", () => showSlide(spot.index - 1));
+  $("#spot-next").addEventListener("click", () => showSlide(spot.index + 1));
+}
+
+/** Open a banner's tab, expand its card and flash it. */
+function jumpTo(banner) {
+  // Clear the search and filter so the card is sure to be there.
+  state.query = "";
+  state.guaranteedOnly = false;
+  $("#search").value = "";
+  $("#guaranteed-only").setAttribute("aria-pressed", false);
+  state.open.add(banner.id);
+  pickedTab = sectionOf(banner, Date.now());
+  render();
+  const card = $(`[data-section="${pickedTab}"] [data-id="${banner.id}"]`);
+  if (!card) return;
+  card.classList.add("highlight");
+  setTimeout(() => card.classList.remove("highlight"), 2500);
+  card.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+  $(".card-toggle", card).focus({ preventScroll: true });
+}
+
 function tick() {
   const now = Date.now();
   // A banner just started or ended: move it to its new section.
-  if (state.banners.some((b) => sectionOf(b, now) !== b.section)) return render();
-  for (const { banner, node } of ticking) {
-    const text = countdownText(banner, now);
-    if (node.textContent !== text) node.textContent = text;
+  if (state.banners.some((b) => sectionOf(b, now) !== b.section)) {
+    buildSpotlight();
+    return render();
   }
+  for (const timer of [...ticking, ...spot.ticking]) updateTimer(timer, now);
 }
 
 async function loadGacha() {
@@ -238,8 +473,9 @@ async function loadGacha() {
     const response = await fetch("data/gacha.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    const prepare = (permanent) => (b) => ({ ...b, permanent, start: rotationTime(b.start_date), end: rotationTime(b.end_date) });
+    const prepare = (permanent) => (b) => ({ ...b, permanent, start: rotationTime(b.start_date), end: rotationTime(b.end_date, true) });
     state.banners = [...data.banners.map(prepare(false)), ...data.permanent.map(prepare(true))];
+    buildSpotlight();
     render();
     if (data.last_updated) {
       const when = new Date(data.last_updated).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -247,16 +483,18 @@ async function loadGacha() {
     } else {
       $("#status").textContent = "No banner data yet. On GitHub, open Actions, choose “Update gacha schedule”, then Run workflow.";
     }
-    setInterval(tick, 1000);
+    setInterval(tick, 250); // more often than once a second, so no second is skipped
   } catch (error) {
     console.error(error);
-    for (const s of document.querySelectorAll("[data-section]")) s.hidden = true;
+    for (const s of document.querySelectorAll("[data-section], .dock")) s.hidden = true;
     $("#status").textContent = "The schedule could not be loaded. Check your connection and refresh the page.";
   }
 }
 
 setupTheme();
 showTab();
+setupCategoryTabs();
+setupSpotlight();
 addEventListener("hashchange", showTab);
 $("#search").addEventListener("input", (e) => { state.query = e.target.value; render(); });
 $("#guaranteed-only").addEventListener("click", (e) => {
