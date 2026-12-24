@@ -22,9 +22,13 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 
 Never read all of `bc-en.yaml` into context, and never commit it.
 
-## Status of the source format
+## Source format
 
-The updater was written without access to the live YAML, so its field names were not checked against the real file: `events` (`start_on`, `end_on`, `id`, `name`, `uber`, `guaranteed`, `step_up`, `platinum`), `gacha` (`cats`) and `cats` (`name`, `rarity`). If the layout differs, the script exits with an error and leaves `gacha.json` alone. Delete this section once a real run has been checked.
+Checked against the real file in December 2026: `events` (`start_on`, `end_on`, `id`, `name`, `version`, `uber`, `guaranteed`, `step_up`, `platinum`), `gacha` (`cats`, `series_id`, `name`) and `cats` (`name`, `rarity`). Card titles come from `series_id` (`SERIES_NAMES`). Fest type comes from the exclusives in the pool. `events.name` is only the in-game tagline.
+
+## Banner artwork
+
+The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{id}.png`, and reuses links already in `gacha.json`. **Not verified:** the wiki's bot check returned 403 to the cloud session that wrote this, so the naming has not been tested against the live API. If the lookup fails, `banner_image` is null and the card shows no picture.
 
 ## data/gacha.json
 
@@ -33,13 +37,15 @@ The updater was written without access to the live YAML, so its field names were
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique event key from the source |
-| `name` | Short title, from `KNOWN_BANNERS` or the first sentence |
-| `description` | Full text from the source |
+| `gacha_id` | The gacha pool number |
+| `name` | Banner set name, such as Epicfest or Xmas Gals |
+| `description` | The in-game tagline, shown under the title |
 | `start_date`, `end_date` | `YYYY-MM-DD`. Both mean 11:00 AM in the visitor's local time |
 | `guaranteed`, `step_up` | Booleans |
 | `fest_type` | `"uberfest"`, `"epicfest"`, `"superfest"` or null |
 | `uber_rate` | Percent, such as `5.0`, or null |
 | `ubers` | Uber names in the pool |
+| `banner_image` | Wiki image URL, or null |
 
 ## Theme
 

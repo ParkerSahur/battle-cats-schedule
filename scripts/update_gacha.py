@@ -16,6 +16,7 @@ import re
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -28,35 +29,26 @@ KEEP_ENDED_DAYS = 3      # keep banners this long after they end
 PERMANENT_DAYS = 180     # anything running longer than this counts as permanent
 UBER_RARITY = 4          # 2 = Rare, 3 = Super Rare, 4 = Uber Rare, 5 = Legend Rare
 
-# The source gives long marketing text. These give a card its short title.
-KNOWN_BANNERS = [
-    (r"platinum\s+capsules?", "Platinum Capsules"),
-    (r"legend\s+capsules?", "Legend Capsules"),
-    (r"uber\s?fest", "Uberfest"),
-    (r"epic\s?fest", "Epicfest"),
-    (r"super\s?fest", "Superfest"),
-    (r"royal\s?fest", "Royal Fest"),
-    (r"dynasty\s?fest", "Dynasty Fest"),
-    (r"best of the best", "Best of the Best"),
-    (r"nekoluga", "Tales of the Nekoluga"),
-    (r"dynamites", "The Dynamites"),
-    (r"vajiras", "Sengoku Wargods Vajiras"),
-    (r"galaxy gals", "Cyber Academy Galaxy Gals"),
-    (r"dragon emperors", "Lords of Destruction Dragon Emperors"),
-    (r"ultra souls", "Ancient Heroes Ultra Souls"),
-    (r"dark heroes", "Justice Strikes Back! Dark Heroes"),
-    (r"almighties", "The Almighties"),
-    (r"iron legion", "Frontline Assault Iron Legion"),
-    (r"elemental pixies", "Nature's Guardians Elemental Pixies"),
-    (r"girls\s*(?:&|and)\s*monsters", "Girls & Monsters: Angels of Terror"),
-    (r"red busters", "Red Busters"),
-    (r"air busters", "Air Busters"),
-    (r"metal busters", "Metal Busters"),
-    (r"wave busters", "Wave Busters"),
-    (r"colossus busters", "Colossus Busters"),
-]
-# "...excluding Uberfest cats" must not turn a banner into an Uberfest.
-EXCLUSION = re.compile(r"\b(?:exclud\w+|except\w*|without|not\s+includ\w+|does not|do not)\b[^.!?\n]*", re.I)
+# Every cat pool in the source says which set it belongs to ('series_id').
+# These are the titles shown on the cards. A set missing here keeps the source's own name.
+SERIES_NAMES = {
+    0: "Nekoluga Family", 1: "Dynamites", 2: "Wargods Vajiras", 3: "Galaxy Gals",
+    4: "Dragon Emperors", 5: "Red Busters", 6: "Ultra Souls", 7: "Dark Heroes",
+    9: "Xmas Gals", 18: "The Almighties", 19: "Uberfest", 22: "Air Busters",
+    24: "Iron Legion", 27: "Epicfest", 28: "Girls & Monsters", 32: "Metal Busters",
+    33: "Elemental Pixies", 35: "Best of the Best", 42: "Superfest", 45: "Wave Busters",
+    50: "Royalfest", 56: "Colossus Busters",
+}
+
+# Fest exclusives. Uberfest has the first group, Epicfest the second, Superfest both.
+UBERFEST_EXCLUSIVES = {270, 319, 381, 530, 586, 642, 691, 780, 838}  # Baby Gao, Miko Mitama, ...
+EPICFEST_EXCLUSIVES = {334, 379, 442, 544, 610, 658, 706, 788, 860}  # Shadow Gao, Dark Mitama, ...
+FEST_MIN_UBERS = 50      # Fests are huge; smaller sets that borrow exclusives do not count
+FEST_MIN_EXCLUSIVES = 3
+FEST_NAMES = {"uberfest": "Uberfest", "epicfest": "Epicfest", "superfest": "Superfest"}
+
+WIKI_API = "https://battlecats.miraheze.org/w/api.php"
+USER_AGENT = "battle-cats-schedule/1.0"
 
 
 class SourceError(Exception):
@@ -72,7 +64,7 @@ def download():
     try:
         for attempt in range(1, 4):
             try:
-                req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "battle-cats-schedule/1.0"})
+                req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": USER_AGENT})
                 with urllib.request.urlopen(req, timeout=90) as res, open(path, "wb") as out:
                     while chunk := res.read(1 << 16):
                         out.write(chunk)
@@ -168,21 +160,62 @@ def clean(text):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(text or ""))).strip()
 
 
-def fest_type(text):
-    text = EXCLUSION.sub("", text)
-    hits = [(m.start(), kind) for kind in ("uberfest", "epicfest", "superfest")
-            if (m := re.search(kind.replace("fest", r"\s?fest"), text, re.I))]
-    return min(hits)[1] if hits else None
+def fest_type(uber_ids, series_id):
+    """Which Fest this is, judged by the exclusives in the pool."""
+    ids = set(uber_ids)
+    if len(ids) >= FEST_MIN_UBERS:
+        light = len(ids & UBERFEST_EXCLUSIVES) >= FEST_MIN_EXCLUSIVES
+        dark = len(ids & EPICFEST_EXCLUSIVES) >= FEST_MIN_EXCLUSIVES
+        if light and dark:
+            return "superfest"
+        if light:
+            return "uberfest"
+        if dark:
+            return "epicfest"
+    return {19: "uberfest", 27: "epicfest", 42: "superfest"}.get(series_id)
 
 
-def short_name(text):
-    searchable = EXCLUSION.sub("", text)
-    hits = [(m.start(), title) for pattern, title in KNOWN_BANNERS
-            if (m := re.search(pattern, searchable, re.I))]
-    if hits:
-        return min(hits)[1]
-    first = re.split(r"(?<=[.!?])\s|\s[(~]", text, maxsplit=1)[0]
-    return first if len(first) <= 70 else first[:67].rsplit(" ", 1)[0] + "…"
+def set_name(pool, uber_ids, pools, ubers):
+    """The banner's set name, or None when the pool cannot be identified."""
+    series = pool.get("series_id")
+    if series in SERIES_NAMES:
+        return SERIES_NAMES[series]
+    if clean(pool.get("name")).isascii() and clean(pool.get("name")):
+        return clean(pool.get("name"))
+    # Unlabelled pool: borrow the name of the known set that shares most of its Ubers.
+    ids = set(uber_ids)
+    best, best_score = None, 0.6
+    for other in pools.values():
+        if not isinstance(other, dict) or other.get("series_id") not in SERIES_NAMES:
+            continue
+        theirs = {c for c in pool_ids(other) if c in ubers}
+        score = len(ids & theirs) / len(ids | theirs) if ids | theirs else 0
+        if score > best_score:
+            best, best_score = SERIES_NAMES[other["series_id"]], score
+    return best
+
+
+def version_of(event):
+    try:
+        return int(event.get("version") or 0)
+    except ValueError:
+        return 0
+
+
+def newest_records(events):
+    """Drop repeats of one banner left over from older game versions.
+
+    Only records with the same gacha ID, dates and options count as repeats.
+    """
+    newest = {}
+    for key, event in events.items():
+        if not isinstance(event, dict):
+            continue
+        same = tuple(str(event.get(f)) for f in
+                     ("id", "start_on", "start_at", "end_on", "end_at", "guaranteed", "step_up", "platinum"))
+        if same not in newest or version_of(event) >= version_of(newest[same][1]):
+            newest[same] = (key, event)
+    return newest.values()
 
 
 def build(data, today):
@@ -192,9 +225,7 @@ def build(data, today):
     cutoff = today - dt.timedelta(days=KEEP_ENDED_DAYS)
     banners, permanent, dated, missing_pool = [], [], 0, []
 
-    for key, event in data["events"].items():
-        if not isinstance(event, dict):
-            continue
+    for key, event in newest_records(data["events"]):
         start = to_date(event.get("start_on", event.get("start_at")))
         end = to_date(event.get("end_on", event.get("end_at")))
         if not start or not end:
@@ -206,26 +237,33 @@ def build(data, today):
         pool = pools.get(str(event.get("id")))
         if pool is None:
             missing_pool.append(str(key))
-        text = clean(event.get("name")) or clean(pool.get("name") if isinstance(pool, dict) else "")
-        text = text or f"Banner {event.get('id')}"
+        pool = pool if isinstance(pool, dict) else {"cats": pool}
+        uber_ids = list(dict.fromkeys(c for c in pool_ids(pool) if c in ubers))
+        text = clean(event.get("name"))
         rate = event.get("uber")
-        capsule = event.get("platinum")  # "platinum" / "legend" on ticket capsules
+        capsule = str(event.get("platinum") or "").lower()  # "platinum" / "legend" on ticket capsules
 
-        name = short_name(text)
         if capsule:
-            name = "Legend Capsules" if "legend" in str(capsule).lower() else "Platinum Capsules"
+            fest = None
+            name = "Legend Capsule" if "legend" in capsule else "Platinum Capsule"
+        else:
+            fest = fest_type(uber_ids, pool.get("series_id"))
+            name = FEST_NAMES.get(fest) or set_name(pool, uber_ids, pools, ubers)
+        name = name or text or f"Banner {event.get('id')}"
         banner = {
             "id": str(key),
+            "gacha_id": int(event.get("id") or 0),
             "name": name,
-            "description": text,
+            "description": text or name,
             "start_date": start.isoformat(),
             "end_date": end.isoformat(),
             "guaranteed": bool(event.get("guaranteed")),
             "step_up": bool(event.get("step_up")),
-            "fest_type": None if capsule else fest_type(text),
+            "fest_type": fest,
             # Source rates are out of 10000; stored as a percentage.
             "uber_rate": round(rate / 100, 2) if isinstance(rate, (int, float)) else None,
-            "ubers": list(dict.fromkeys(ubers[c] for c in pool_ids(pool) if c in ubers)),
+            "ubers": list(dict.fromkeys(ubers[c] for c in uber_ids)),
+            "banner_image": None,
         }
         is_permanent = bool(capsule) or (end - start).days > PERMANENT_DAYS
         (permanent if is_permanent else banners).append(banner)
@@ -241,6 +279,52 @@ def build(data, today):
 
     order = lambda b: (b["start_date"], b["end_date"], b["id"])
     return sorted(banners, key=order), sorted(permanent, key=order)
+
+
+# ---------- banner artwork ----------
+
+def wiki_images(gacha_id):
+    """Files on the wiki whose names start with Gatya_bnr{gacha_id}."""
+    query = urllib.parse.urlencode({
+        "action": "query", "format": "json", "list": "allimages",
+        "aiprefix": f"Gatya bnr{gacha_id}", "aiprop": "url", "ailimit": 50,
+    })
+    req = urllib.request.Request(f"{WIKI_API}?{query}", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        return json.load(res)["query"]["allimages"]
+
+
+def pick_image(files, gacha_id):
+    """Prefer the English banner, then the unsuffixed one. None if neither exists."""
+    for suffix in (r"[ _-]en", ""):
+        # The exact pattern stops id 94 from matching the files of id 940.
+        pattern = rf"gatya[ _]bnr{gacha_id}{suffix}\.(?:png|jpg|webp)"
+        for file in files:
+            if re.fullmatch(pattern, file.get("name", ""), re.I) and str(file.get("url", "")).startswith("https://"):
+                return file["url"]
+    return None
+
+
+def add_images(banners, old, fetch=wiki_images):
+    """Fill in banner_image.
+
+    Images already in gacha.json are reused. If the wiki cannot be reached, the
+    rest stay null, so an outage never changes the file.
+    """
+    known = {b.get("gacha_id"): b["banner_image"]
+             for b in (old or {}).get("banners", []) + (old or {}).get("permanent", [])
+             if b.get("banner_image")}
+    reachable = True
+    for banner in banners:
+        gacha_id = banner["gacha_id"]
+        if gacha_id not in known and reachable:
+            try:
+                known[gacha_id] = pick_image(fetch(gacha_id), gacha_id)
+                time.sleep(0.2)  # be gentle with the wiki
+            except (OSError, ValueError, KeyError, TypeError) as err:
+                print(f"Warning: banner artwork lookup failed: {err}", file=sys.stderr)
+                reachable = False
+        banner["banner_image"] = known.get(gacha_id)
 
 
 # ---------- writing ----------
@@ -285,6 +369,7 @@ def main(argv=None):
     except (FileNotFoundError, json.JSONDecodeError):
         old = None
 
+    add_images(banners + permanent, old)
     print(f"Parsed {len(banners)} banners and {len(permanent)} permanent ones.")
     if unchanged(old, banners, permanent, today):
         print("No banner changes. File left alone.")

@@ -1,9 +1,10 @@
 {
- "last_updated": "2026-12-24T20:41:22Z",
+ "last_updated": "2026-12-24T20:58:18Z",
  "banners": [
   {
    "id": "2026-12-14_940",
-   "name": "Winter ladies, here for a limited time!",
+   "gacha_id": 940,
+   "name": "Xmas Gals",
    "description": "Winter ladies, here for a limited time! ★ Get the Xmas Gals, only now!",
    "start_date": "2026-12-14",
    "end_date": "2026-12-28",
@@ -20,11 +21,13 @@
     "Snow Angel Twinstars",
     "Keiji Claus",
     "Reindeer Terun"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-18_979",
-   "name": "Mighty Morta-Loncha added!",
+   "gacha_id": 979,
+   "name": "Iron Legion",
    "description": "Mighty Morta-Loncha added! Ultimate anti-Zombie firepower!",
    "start_date": "2026-12-18",
    "end_date": "2026-12-21",
@@ -43,17 +46,19 @@
     "Mighty Bomburr",
     "Mighty Drednot",
     "Mighty Kat-A-Pult"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-18_1086",
-   "name": "Lone Moon Lunos added!",
+   "gacha_id": 1086,
+   "name": "Epicfest",
    "description": "Lone Moon Lunos added! Special Capsules featuring powerful limited units!",
    "start_date": "2026-12-18",
    "end_date": "2026-12-25",
    "guaranteed": false,
    "step_up": false,
-   "fest_type": null,
+   "fest_type": "epicfest",
    "uber_rate": 9.0,
    "ubers": [
     "Hare of Inaba",
@@ -177,11 +182,13 @@
     "Thunder God Zeus",
     "Anubis the Protector",
     "Radiant Aphrodite"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-18_940",
-   "name": "Winter ladies, here for a limited time!",
+   "gacha_id": 940,
+   "name": "Xmas Gals",
    "description": "Winter ladies, here for a limited time! ★ Get the Xmas Gals, only now!",
    "start_date": "2026-12-18",
    "end_date": "2026-12-28",
@@ -198,11 +205,13 @@
     "Snow Angel Twinstars",
     "Keiji Claus",
     "Reindeer Terun"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-21_1021",
-   "name": "Raclesa added!",
+   "gacha_id": 1021,
+   "name": "Galaxy Gals",
    "description": "Raclesa added! Cosmic cuties, here to crush your enemies!",
    "start_date": "2026-12-21",
    "end_date": "2026-12-23",
@@ -223,17 +232,19 @@
     "Kuu",
     "Thundia",
     "Windy"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-23_1086",
-   "name": "Lone Moon Lunos added!",
+   "gacha_id": 1086,
+   "name": "Epicfest",
    "description": "Lone Moon Lunos added! Special Capsules featuring powerful limited units!",
    "start_date": "2026-12-23",
    "end_date": "2026-12-25",
    "guaranteed": false,
    "step_up": false,
-   "fest_type": null,
+   "fest_type": "epicfest",
    "uber_rate": 9.0,
    "ubers": [
     "Hare of Inaba",
@@ -357,11 +368,13 @@
     "Thunder God Zeus",
     "Anubis the Protector",
     "Radiant Aphrodite"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-23_940",
-   "name": "Winter ladies, here for a limited time!",
+   "gacha_id": 940,
+   "name": "Xmas Gals",
    "description": "Winter ladies, here for a limited time! ★ Get the Xmas Gals, only now!",
    "start_date": "2026-12-23",
    "end_date": "2026-12-28",
@@ -378,11 +391,13 @@
     "Snow Angel Twinstars",
     "Keiji Claus",
     "Reindeer Terun"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-23_1089",
-   "name": "New unit Eternis the Voyager added!",
+   "gacha_id": 1089,
+   "name": "Best of the Best",
    "description": "New unit Eternis the Voyager added! New Heroes appear to celebrate 13.5 Years!",
    "start_date": "2026-12-23",
    "end_date": "2027-01-01",
@@ -404,11 +419,13 @@
     "Sorceress Sidmi",
     "Eternis the Voyager",
     "Li'l Valkyrie"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-12-25_1091",
-   "name": "13.5 Year Celebration: Ultra Selection!",
+   "gacha_id": 1091,
+   "name": "Ultra 4 Selection",
    "description": "13.5 Year Celebration: Ultra Selection!",
    "start_date": "2026-12-25",
    "end_date": "2027-01-01",
@@ -421,13 +438,15 @@
     "Queen Reika",
     "Summoner Satoru",
     "Gunduros"
-   ]
+   ],
+   "banner_image": null
   }
  ],
  "permanent": [
   {
    "id": "2018-06-12_294",
-   "name": "Platinum Capsules",
+   "gacha_id": 294,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2018-06-12",
    "end_date": "2030-07-07",
@@ -506,11 +525,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2018-07-13_303",
-   "name": "Platinum Capsules",
+   "gacha_id": 303,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2018-07-13",
    "end_date": "2030-08-03",
@@ -590,11 +611,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2018-08-03_310",
-   "name": "Platinum Capsules",
+   "gacha_id": 310,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2018-08-03",
    "end_date": "2030-09-07",
@@ -675,11 +698,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2018-09-07_317",
-   "name": "Platinum Capsules",
+   "gacha_id": 317,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2018-09-07",
    "end_date": "2030-01-01",
@@ -761,11 +786,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2018-10-13_320",
-   "name": "Platinum Capsules",
+   "gacha_id": 320,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2018-10-13",
    "end_date": "2030-01-01",
@@ -848,11 +875,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2019-10-12_401",
-   "name": "Platinum Capsules",
+   "gacha_id": 401,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2019-10-12",
    "end_date": "2030-01-01",
@@ -936,11 +965,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2019-10-29_407",
-   "name": "Platinum Capsules",
+   "gacha_id": 407,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2019-10-29",
    "end_date": "2030-01-01",
@@ -1025,11 +1056,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2019-11-29_413",
-   "name": "Platinum Capsules",
+   "gacha_id": 413,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2019-11-29",
    "end_date": "2030-01-01",
@@ -1115,11 +1148,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2019-12-23_471",
-   "name": "Platinum Capsules",
+   "gacha_id": 471,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2019-12-23",
    "end_date": "2030-01-01",
@@ -1206,11 +1241,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-01-11_480",
-   "name": "Platinum Capsules",
+   "gacha_id": 480,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-01-11",
    "end_date": "2030-01-01",
@@ -1298,11 +1335,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-02-28_484",
-   "name": "Platinum Capsules",
+   "gacha_id": 484,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-02-28",
    "end_date": "2030-01-01",
@@ -1391,11 +1430,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-03-20_492",
-   "name": "Platinum Capsules",
+   "gacha_id": 492,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-03-20",
    "end_date": "2030-01-01",
@@ -1485,11 +1526,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-04-24_504",
-   "name": "Platinum Capsules",
+   "gacha_id": 504,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-04-24",
    "end_date": "2030-01-01",
@@ -1580,11 +1623,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-07-24_510",
-   "name": "Platinum Capsules",
+   "gacha_id": 510,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-07-24",
    "end_date": "2030-01-01",
@@ -1676,11 +1721,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-08-07_522",
-   "name": "Platinum Capsules",
+   "gacha_id": 522,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-08-07",
    "end_date": "2030-01-01",
@@ -1773,11 +1820,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-10-09_525",
-   "name": "Platinum Capsules",
+   "gacha_id": 525,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-10-09",
    "end_date": "2030-01-01",
@@ -1871,11 +1920,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2020-11-13_543",
-   "name": "Platinum Capsules",
+   "gacha_id": 543,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2020-11-13",
    "end_date": "2030-01-01",
@@ -1970,11 +2021,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-02-12_556",
-   "name": "Platinum Capsules",
+   "gacha_id": 556,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-02-12",
    "end_date": "2030-01-01",
@@ -2070,11 +2123,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-05-07_577",
-   "name": "Platinum Capsules",
+   "gacha_id": 577,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-05-07",
    "end_date": "2030-01-01",
@@ -2171,11 +2226,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-07-09_592",
-   "name": "Platinum Capsules",
+   "gacha_id": 592,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-07-09",
    "end_date": "2030-01-01",
@@ -2273,11 +2330,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-08-27_603",
-   "name": "Platinum Capsules",
+   "gacha_id": 603,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-08-27",
    "end_date": "2030-01-01",
@@ -2376,11 +2435,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-09-17_616",
-   "name": "Platinum Capsules",
+   "gacha_id": 616,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-09-17",
    "end_date": "2030-01-01",
@@ -2480,11 +2541,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-10-22_617",
-   "name": "Platinum Capsules",
+   "gacha_id": 617,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-10-22",
    "end_date": "2030-01-01",
@@ -2585,11 +2648,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-11-05_635",
-   "name": "Platinum Capsules",
+   "gacha_id": 635,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-11-05",
    "end_date": "2030-01-01",
@@ -2691,11 +2756,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-11-19_636",
-   "name": "Platinum Capsules",
+   "gacha_id": 636,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-11-19",
    "end_date": "2030-01-01",
@@ -2798,11 +2865,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-11-22_639",
-   "name": "Legend Capsules",
+   "gacha_id": 639,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2021-11-22",
    "end_date": "2030-01-01",
@@ -2905,11 +2974,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-11-26_637",
-   "name": "Platinum Capsules",
+   "gacha_id": 637,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-11-26",
    "end_date": "2030-01-01",
@@ -3013,11 +3084,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-11-26_640",
-   "name": "Legend Capsules",
+   "gacha_id": 640,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2021-11-26",
    "end_date": "2030-01-01",
@@ -3121,11 +3194,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-12-24_653",
-   "name": "Platinum Capsules",
+   "gacha_id": 653,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2021-12-24",
    "end_date": "2030-01-01",
@@ -3230,11 +3305,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2021-12-24_655",
-   "name": "Legend Capsules",
+   "gacha_id": 655,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2021-12-24",
    "end_date": "2030-01-01",
@@ -3339,11 +3416,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-01-21_654",
-   "name": "Platinum Capsules",
+   "gacha_id": 654,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-01-21",
    "end_date": "2030-01-01",
@@ -3449,11 +3528,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-01-21_656",
-   "name": "Legend Capsules",
+   "gacha_id": 656,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-01-21",
    "end_date": "2030-01-01",
@@ -3559,11 +3640,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-02-01_689",
-   "name": "Platinum Capsules",
+   "gacha_id": 689,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-02-01",
    "end_date": "2030-01-01",
@@ -3670,11 +3753,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-02-01_690",
-   "name": "Legend Capsules",
+   "gacha_id": 690,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-02-01",
    "end_date": "2030-01-01",
@@ -3781,11 +3866,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-02-04_691",
-   "name": "Platinum Capsules",
+   "gacha_id": 691,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-02-04",
    "end_date": "2030-01-01",
@@ -3893,11 +3980,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-02-04_692",
-   "name": "Legend Capsules",
+   "gacha_id": 692,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-02-04",
    "end_date": "2030-01-01",
@@ -4005,11 +4094,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-02-25_705",
-   "name": "Platinum Capsules",
+   "gacha_id": 705,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-02-25",
    "end_date": "2030-01-01",
@@ -4118,11 +4209,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-02-25_706",
-   "name": "Legend Capsules",
+   "gacha_id": 706,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-02-25",
    "end_date": "2030-01-01",
@@ -4231,11 +4324,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-03-11_685",
-   "name": "Platinum Capsules",
+   "gacha_id": 685,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-03-11",
    "end_date": "2030-01-01",
@@ -4345,11 +4440,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-03-11_687",
-   "name": "Legend Capsules",
+   "gacha_id": 687,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-03-11",
    "end_date": "2030-01-01",
@@ -4459,11 +4556,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-04-08_702",
-   "name": "Platinum Capsules",
+   "gacha_id": 702,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-04-08",
    "end_date": "2030-01-01",
@@ -4574,11 +4673,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-04-08_703",
-   "name": "Legend Capsules",
+   "gacha_id": 703,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-04-08",
    "end_date": "2030-01-01",
@@ -4689,11 +4790,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-04-29_714",
-   "name": "Platinum Capsules",
+   "gacha_id": 714,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-04-29",
    "end_date": "2030-01-01",
@@ -4805,11 +4908,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-04-29_715",
-   "name": "Legend Capsules",
+   "gacha_id": 715,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-04-29",
    "end_date": "2030-01-01",
@@ -4921,11 +5026,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-05-27_722",
-   "name": "Platinum Capsules",
+   "gacha_id": 722,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-05-27",
    "end_date": "2030-01-01",
@@ -5038,11 +5145,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-05-27_723",
-   "name": "Legend Capsules",
+   "gacha_id": 723,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-05-27",
    "end_date": "2030-01-01",
@@ -5155,11 +5264,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-07-15_729",
-   "name": "Platinum Capsules",
+   "gacha_id": 729,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-07-15",
    "end_date": "2030-01-01",
@@ -5273,11 +5384,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-07-15_730",
-   "name": "Legend Capsules",
+   "gacha_id": 730,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-07-15",
    "end_date": "2030-01-01",
@@ -5391,11 +5504,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-08-02_735",
-   "name": "Platinum Capsules",
+   "gacha_id": 735,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-08-02",
    "end_date": "2030-01-01",
@@ -5510,11 +5625,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-08-02_736",
-   "name": "Legend Capsules",
+   "gacha_id": 736,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-08-02",
    "end_date": "2030-01-01",
@@ -5629,11 +5746,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-08-26_745",
-   "name": "Platinum Capsules",
+   "gacha_id": 745,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-08-26",
    "end_date": "2030-01-01",
@@ -5749,11 +5868,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-08-26_746",
-   "name": "Legend Capsules",
+   "gacha_id": 746,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-08-26",
    "end_date": "2030-01-01",
@@ -5869,11 +5990,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-10-19_755",
-   "name": "Platinum Capsules",
+   "gacha_id": 755,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2022-10-19",
    "end_date": "2030-01-01",
@@ -5990,11 +6113,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2022-10-19_756",
-   "name": "Legend Capsules",
+   "gacha_id": 756,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2022-10-19",
    "end_date": "2030-01-01",
@@ -6111,11 +6236,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-01-26_774",
-   "name": "Platinum Capsules",
+   "gacha_id": 774,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-01-26",
    "end_date": "2030-01-01",
@@ -6233,11 +6360,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-01-26_775",
-   "name": "Legend Capsules",
+   "gacha_id": 775,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-01-26",
    "end_date": "2030-01-01",
@@ -6355,11 +6484,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-02-17_782",
-   "name": "Platinum Capsules",
+   "gacha_id": 782,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-02-17",
    "end_date": "2030-01-01",
@@ -6478,11 +6609,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-02-17_783",
-   "name": "Legend Capsules",
+   "gacha_id": 783,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-02-17",
    "end_date": "2030-01-01",
@@ -6601,11 +6734,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-03-10_793",
-   "name": "Platinum Capsules",
+   "gacha_id": 793,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-03-10",
    "end_date": "2030-01-01",
@@ -6725,11 +6860,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-03-10_794",
-   "name": "Legend Capsules",
+   "gacha_id": 794,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-03-10",
    "end_date": "2030-01-01",
@@ -6849,11 +6986,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-05-12_802",
-   "name": "Platinum Capsules",
+   "gacha_id": 802,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-05-12",
    "end_date": "2030-01-01",
@@ -6974,11 +7113,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-05-12_803",
-   "name": "Legend Capsules",
+   "gacha_id": 803,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-05-12",
    "end_date": "2030-01-01",
@@ -7099,11 +7240,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-08-25_832",
-   "name": "Platinum Capsules",
+   "gacha_id": 832,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-08-25",
    "end_date": "2030-01-01",
@@ -7225,11 +7368,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-08-25_833",
-   "name": "Legend Capsules",
+   "gacha_id": 833,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-08-25",
    "end_date": "2030-01-01",
@@ -7351,11 +7496,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-10-30_815",
-   "name": "Platinum Capsules",
+   "gacha_id": 815,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-10-30",
    "end_date": "2030-01-01",
@@ -7478,11 +7625,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-10-30_816",
-   "name": "Legend Capsules",
+   "gacha_id": 816,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-10-30",
    "end_date": "2030-01-01",
@@ -7605,11 +7754,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-11-22_827",
-   "name": "Platinum Capsules",
+   "gacha_id": 827,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-11-22",
    "end_date": "2030-01-01",
@@ -7733,11 +7884,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-11-22_828",
-   "name": "Legend Capsules",
+   "gacha_id": 828,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-11-22",
    "end_date": "2030-01-01",
@@ -7861,11 +8014,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-12-13_839",
-   "name": "Platinum Capsules",
+   "gacha_id": 839,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2023-12-13",
    "end_date": "2030-01-01",
@@ -7990,11 +8145,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2023-12-13_840",
-   "name": "Legend Capsules",
+   "gacha_id": 840,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2023-12-13",
    "end_date": "2030-01-01",
@@ -8119,11 +8276,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-01-06_846",
-   "name": "Platinum Capsules",
+   "gacha_id": 846,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-01-06",
    "end_date": "2030-01-01",
@@ -8249,11 +8408,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-01-06_847",
-   "name": "Legend Capsules",
+   "gacha_id": 847,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-01-06",
    "end_date": "2030-01-01",
@@ -8379,11 +8540,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-02-09_863",
-   "name": "Legend Capsules",
+   "gacha_id": 863,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-02-09",
    "end_date": "2030-01-01",
@@ -8509,11 +8672,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-04-26_872",
-   "name": "Platinum Capsules",
+   "gacha_id": 872,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-04-26",
    "end_date": "2030-01-01",
@@ -8640,11 +8805,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-04-26_873",
-   "name": "Legend Capsules",
+   "gacha_id": 873,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-04-26",
    "end_date": "2030-01-01",
@@ -8771,11 +8938,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-09-06_885",
-   "name": "Platinum Capsules",
+   "gacha_id": 885,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-09-06",
    "end_date": "2030-01-01",
@@ -8903,11 +9072,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-09-06_900",
-   "name": "Legend Capsules",
+   "gacha_id": 900,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-09-06",
    "end_date": "2030-01-01",
@@ -9035,11 +9206,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-09-20_894",
-   "name": "Platinum Capsules",
+   "gacha_id": 894,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-09-20",
    "end_date": "2030-01-01",
@@ -9168,11 +9341,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-09-20_902",
-   "name": "Legend Capsules",
+   "gacha_id": 902,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-09-20",
    "end_date": "2030-01-01",
@@ -9301,11 +9476,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-09-27_895",
-   "name": "Legend Capsules",
+   "gacha_id": 895,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-09-27",
    "end_date": "2030-01-01",
@@ -9434,11 +9611,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-11-15_911",
-   "name": "Platinum Capsules",
+   "gacha_id": 911,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-11-15",
    "end_date": "2030-01-01",
@@ -9568,11 +9747,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-11-15_912",
-   "name": "Legend Capsules",
+   "gacha_id": 912,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-11-15",
    "end_date": "2030-01-01",
@@ -9702,11 +9883,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-12-13_920",
-   "name": "Platinum Capsules",
+   "gacha_id": 920,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-12-13",
    "end_date": "2030-01-01",
@@ -9837,11 +10020,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-12-13_921",
-   "name": "Legend Capsules",
+   "gacha_id": 921,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-12-13",
    "end_date": "2030-01-01",
@@ -9972,11 +10157,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-12-27_932",
-   "name": "Platinum Capsules",
+   "gacha_id": 932,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2024-12-27",
    "end_date": "2030-01-01",
@@ -10108,11 +10295,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2024-12-27_933",
-   "name": "Legend Capsules",
+   "gacha_id": 933,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2024-12-27",
    "end_date": "2030-01-01",
@@ -10244,11 +10433,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-01-27_953",
-   "name": "Platinum Capsules",
+   "gacha_id": 953,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-01-27",
    "end_date": "2030-01-01",
@@ -10381,11 +10572,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-01-27_954",
-   "name": "Legend Capsules",
+   "gacha_id": 954,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-01-27",
    "end_date": "2030-01-01",
@@ -10518,11 +10711,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-03-14_953",
-   "name": "Platinum Capsules",
+   "gacha_id": 953,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-03-14",
    "end_date": "2030-01-01",
@@ -10655,11 +10850,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-03-14_954",
-   "name": "Legend Capsules",
+   "gacha_id": 954,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-03-14",
    "end_date": "2030-01-01",
@@ -10792,11 +10989,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-04-28_965",
-   "name": "Platinum Capsules",
+   "gacha_id": 965,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-04-28",
    "end_date": "2030-01-01",
@@ -10930,11 +11129,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-04-28_966",
-   "name": "Legend Capsules",
+   "gacha_id": 966,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-04-28",
    "end_date": "2030-01-01",
@@ -11068,11 +11269,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-07-25_988",
-   "name": "Platinum Capsules",
+   "gacha_id": 988,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-07-25",
    "end_date": "2030-01-01",
@@ -11207,11 +11410,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-07-25_989",
-   "name": "Legend Capsules",
+   "gacha_id": 989,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-07-25",
    "end_date": "2030-01-01",
@@ -11346,11 +11551,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-10-10_983",
-   "name": "Platinum Capsules",
+   "gacha_id": 983,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-10-10",
    "end_date": "2030-01-01",
@@ -11486,11 +11693,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-10-10_984",
-   "name": "Legend Capsules",
+   "gacha_id": 984,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-10-10",
    "end_date": "2030-01-01",
@@ -11626,11 +11835,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-11-07_995",
-   "name": "Platinum Capsules",
+   "gacha_id": 995,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-11-07",
    "end_date": "2030-01-01",
@@ -11767,11 +11978,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-11-07_996",
-   "name": "Legend Capsules",
+   "gacha_id": 996,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-11-07",
    "end_date": "2030-01-01",
@@ -11908,11 +12121,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-12-12_1008",
-   "name": "Platinum Capsules",
+   "gacha_id": 1008,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2025-12-12",
    "end_date": "2030-01-01",
@@ -12050,11 +12265,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2025-12-12_1009",
-   "name": "Legend Capsules",
+   "gacha_id": 1009,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2025-12-12",
    "end_date": "2030-01-01",
@@ -12192,11 +12409,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-02-13_1041",
-   "name": "Legend Capsules",
+   "gacha_id": 1041,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-02-13",
    "end_date": "2030-01-01",
@@ -12335,11 +12554,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-02-13_1042",
-   "name": "Platinum Capsules",
+   "gacha_id": 1042,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-02-13",
    "end_date": "2030-01-01",
@@ -12478,11 +12699,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-03-27_1035",
-   "name": "Legend Capsules",
+   "gacha_id": 1035,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-03-27",
    "end_date": "2030-01-01",
@@ -12622,11 +12845,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-03-27_1036",
-   "name": "Platinum Capsules",
+   "gacha_id": 1036,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-03-27",
    "end_date": "2030-01-01",
@@ -12766,11 +12991,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-04-24_1047",
-   "name": "Platinum Capsules",
+   "gacha_id": 1047,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-04-24",
    "end_date": "2030-01-01",
@@ -12911,11 +13138,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-04-24_1048",
-   "name": "Legend Capsules",
+   "gacha_id": 1048,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-04-24",
    "end_date": "2030-01-01",
@@ -13056,11 +13285,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-07-11_1057",
-   "name": "Platinum Capsules",
+   "gacha_id": 1057,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-07-11",
    "end_date": "2030-01-01",
@@ -13202,11 +13433,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-07-11_1058",
-   "name": "Legend Capsules",
+   "gacha_id": 1058,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-07-11",
    "end_date": "2030-01-01",
@@ -13348,11 +13581,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-07-24_1063",
-   "name": "Platinum Capsules",
+   "gacha_id": 1063,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-07-24",
    "end_date": "2030-01-01",
@@ -13495,11 +13730,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-07-24_1064",
-   "name": "Legend Capsules",
+   "gacha_id": 1064,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-07-24",
    "end_date": "2030-01-01",
@@ -13642,11 +13879,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-10-16_1071",
-   "name": "Platinum Capsules",
+   "gacha_id": 1071,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-10-16",
    "end_date": "2030-01-01",
@@ -13790,11 +14029,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-10-16_1072",
-   "name": "Legend Capsules",
+   "gacha_id": 1072,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-10-16",
    "end_date": "2030-01-01",
@@ -13938,11 +14179,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-11-27_1087",
-   "name": "Platinum Capsules",
+   "gacha_id": 1087,
+   "name": "Platinum Capsule",
    "description": "Get an Uber Rare Cat!! 100% Uber drop Rate in the PLATINUM CAPSULES!",
    "start_date": "2026-11-27",
    "end_date": "2030-01-01",
@@ -14087,11 +14330,13 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   },
   {
    "id": "2026-11-27_1088",
-   "name": "Legend Capsules",
+   "gacha_id": 1088,
+   "name": "Legend Capsule",
    "description": "Get a Guaranteed Uber or Legend Rare from the Legend Capsules!",
    "start_date": "2026-11-27",
    "end_date": "2030-01-01",
@@ -14236,7 +14481,8 @@
     "Radiant Aphrodite",
     "Shining Amaterasu",
     "Splendid Ganesha"
-   ]
+   ],
+   "banner_image": null
   }
  ]
 }

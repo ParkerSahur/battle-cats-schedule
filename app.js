@@ -102,6 +102,7 @@ const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
 const state = { banners: [], query: "", guaranteedOnly: false, open: new Set() };
+const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // { banner, node } for every countdown on screen
 
 /** "2026-01-31" becomes 11:00 AM on that day in the visitor's own time zone. */
@@ -131,10 +132,31 @@ function countdownText(banner, now) {
 }
 const formatDate = (date) => date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
+/** The in-game banner picture, or null when there is none to show. */
+function makeArt(url) {
+  if (!url || brokenImages.has(url)) return null;
+  const frame = el("div", "art");
+  const img = el("img");
+  img.alt = ""; // the title next to it already names the banner
+  img.loading = "lazy";
+  img.referrerPolicy = "no-referrer";
+  img.width = 860;
+  img.height = 240;
+  img.addEventListener("error", () => {
+    brokenImages.add(url);
+    frame.classList.add("broken");
+  });
+  img.src = url; // set last, so the settings above apply to the request
+  frame.append(img);
+  return frame;
+}
+
 function makeCard(banner, section, hits) {
   const card = el("article", "card");
   const toggle = el("button", "card-toggle");
   toggle.type = "button";
+  const art = makeArt(banner.banner_image);
+  if (art) toggle.append(art);
   toggle.append(el("span", "card-name", banner.name));
 
   if (section !== "permanent") {
@@ -142,6 +164,8 @@ function makeCard(banner, section, hits) {
     toggle.append(node);
     ticking.push({ banner, node });
   }
+
+  if (banner.description !== banner.name) toggle.append(el("span", "tagline", banner.description));
 
   const rate = banner.uber_rate != null ? `${banner.uber_rate}% Uber rate` : "";
   const dates = section === "permanent" ? "" : `${formatDate(banner.start)} to ${formatDate(banner.end)}`;
@@ -162,7 +186,6 @@ function makeCard(banner, section, hits) {
   const body = el("div", "card-body");
   body.id = `ubers-${banner.id}`;
   const inner = el("div", "card-inner");
-  if (banner.description !== banner.name) inner.append(el("p", "muted", banner.description));
   if (total) {
     const list = el("ul", "ubers");
     for (const uber of banner.ubers) list.append(el("li", hits.has(uber) ? "hit" : "", uber));
