@@ -236,6 +236,24 @@ def best_capsules(items):
     return others + list(best.values())
 
 
+def merge_same_ending(banners):
+    """Show a banner once when several entries for it end at the same time.
+
+    The entry with the most Ubers (then the highest gacha ID) wins. It takes the
+    earliest start date of the group, and keeps Guaranteed / Step-Up if any had it.
+    Entries that end on different dates stay separate.
+    """
+    groups = {}
+    for banner in banners:
+        groups.setdefault((banner["name"].strip().casefold(), banner["end_date"]), []).append(banner)
+    rank = lambda b: (len(b["ubers"]), b["gacha_id"], b["start_date"])
+    return [{**max(group, key=rank),
+             "start_date": min(b["start_date"] for b in group),
+             "guaranteed": any(b["guaranteed"] for b in group),
+             "step_up": any(b["step_up"] for b in group)}
+            for group in groups.values()]
+
+
 def build(data, today):
     """Return (banners, permanent)."""
     ubers = index_ubers(data["cats"])
@@ -296,7 +314,7 @@ def build(data, today):
         print(f"Warning: no cat pool for {', '.join(missing_pool)}", file=sys.stderr)
 
     order = lambda b: (b["start_date"], b["end_date"], b["id"])
-    return sorted(banners, key=order), sorted(best_capsules(permanent), key=order)
+    return sorted(merge_same_ending(banners), key=order), sorted(best_capsules(permanent), key=order)
 
 
 # ---------- banner artwork ----------

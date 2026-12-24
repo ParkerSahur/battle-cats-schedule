@@ -7,22 +7,54 @@
   <meta name="description" content="Active and upcoming Battle Cats gacha banners with live countdowns.">
   <meta name="theme-color" content="#040711">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234da3ff'/%3E%3Cpath d='M2 16h28' stroke='%2305070e' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%2305070e' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-row">
-      <p class="site-name">Battle Cats</p>
-      <button type="button" class="btn" id="open-theme">Customize Colors</button>
-    </div>
-    <!-- To add a tab: add a link here and a matching <main data-view="..."> below. -->
-    <nav class="wrap tabs" aria-label="Main">
-      <a href="#gacha" data-tab="gacha">Gacha Schedule</a>
-    </nav>
+  <header class="wrap topbar">
+    <p class="brand">
+      <svg class="emblem" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18"/>
+        <path d="M12 27V13l6 5h4l6-5v14z"/>
+      </svg>
+      <span>Battle Cats <em>Schedule</em></span>
+    </p>
+    <button type="button" class="btn" id="open-theme">Customize Colors</button>
   </header>
 
+  <!-- To add a page: add a link here and a matching <main data-view="..."> below. -->
+  <nav class="wrap site-tabs" aria-label="Main" hidden>
+    <a href="#gacha" data-tab="gacha">Gacha Schedule</a>
+  </nav>
+
+  <div class="dock">
+    <div class="wrap">
+      <div class="category-tabs" role="tablist" aria-label="Banner categories">
+        <button type="button" role="tab" id="tab-active" aria-controls="panel-active" data-category="active">Ongoing <span class="count"></span></button>
+        <button type="button" role="tab" id="tab-upcoming" aria-controls="panel-upcoming" data-category="upcoming">Upcoming <span class="count"></span></button>
+        <button type="button" role="tab" id="tab-ended" aria-controls="panel-ended" data-category="ended">Recently Ended <span class="count"></span></button>
+        <button type="button" role="tab" id="tab-permanent" aria-controls="panel-permanent" data-category="permanent">Always Available <span class="count"></span></button>
+      </div>
+    </div>
+  </div>
+
   <main class="wrap" data-view="gacha">
+    <div class="hero">
+      <!-- Decorative clock dial behind the heading -->
+      <svg class="dial" viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="ticks" cx="200" cy="200" r="190" pathLength="360"/>
+        <circle class="ticks major" cx="200" cy="200" r="186" pathLength="360"/>
+        <circle cx="200" cy="200" r="178"/>
+        <circle cx="200" cy="200" r="128"/>
+        <path d="M200 200 340 112"/>
+      </svg>
+      <h1>Gacha <em>Schedule</em></h1>
+      <p>Every Battle Cats banner that is running or on the way, counted down to the second.</p>
+    </div>
+
     <!-- Filled in by app.js -->
     <section class="spotlight" id="spotlight" aria-roledescription="carousel" aria-label="Banner spotlight" hidden>
       <div class="slides"></div>
@@ -33,22 +65,12 @@
       </div>
     </section>
 
-    <div class="toolbar">
-      <div>
-        <h1>Gacha Schedule</h1>
-        <p class="muted" id="last-updated"></p>
-      </div>
+    <div class="toolbar" id="list-top">
+      <p class="label" id="last-updated"></p>
       <div class="filters" role="search">
         <input type="search" id="search" placeholder="Banner or Uber" aria-label="Search by banner or Uber name" autocomplete="off">
         <button type="button" class="btn" id="guaranteed-only" aria-pressed="false">Guaranteed Only</button>
       </div>
-    </div>
-
-    <div class="category-tabs" role="tablist" aria-label="Banner categories">
-      <button type="button" role="tab" id="tab-active" aria-controls="panel-active" data-category="active">Ongoing <span class="count"></span></button>
-      <button type="button" role="tab" id="tab-upcoming" aria-controls="panel-upcoming" data-category="upcoming">Upcoming <span class="count"></span></button>
-      <button type="button" role="tab" id="tab-ended" aria-controls="panel-ended" data-category="ended">Recently Ended <span class="count"></span></button>
-      <button type="button" role="tab" id="tab-permanent" aria-controls="panel-permanent" data-category="permanent">Always Available <span class="count"></span></button>
     </div>
     <p class="muted" id="status" role="status"></p>
 
@@ -59,7 +81,7 @@
   </main>
 
   <footer class="wrap muted">
-    <p>Banners change at 11:00 AM your local time. Data from
+    <p>Banners start at 11:00 AM and end at 10:59 AM, your local time. Data from
       <a href="https://gitlab.com/godfat/battle-cats-rolls">battle-cats-rolls</a> by godfat.
       Unofficial fan site, not affiliated with PONOS.</p>
   </footer>

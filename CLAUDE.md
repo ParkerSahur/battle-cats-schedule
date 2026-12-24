@@ -30,6 +30,10 @@ Checked against the real file in December 2026: `events` (`start_on`, `end_on`, 
 
 The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{id}.png`, and reuses links already in `gacha.json`. **Not verified:** the wiki's bot check returned 403 to the cloud session that wrote this, so the naming has not been tested against the live API. If the lookup fails, `banner_image` is null and the card shows no picture.
 
+## Merging
+
+Banners with the same name and end date become one card: the entry with the most Ubers, with the earliest start date. Different end dates stay separate.
+
 ## data/gacha.json
 
 `{ last_updated, banners: [], permanent: [] }`. `last_updated` is UTC, or null before the first run. `permanent` holds one Platinum Capsule and one Legend Capsule (the version with the most Ubers) and anything longer than 180 days. Each banner:
@@ -40,7 +44,7 @@ The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{i
 | `gacha_id` | The gacha pool number |
 | `name` | Banner set name, such as Epicfest or Xmas Gals |
 | `description` | The in-game tagline, shown under the title |
-| `start_date`, `end_date` | `YYYY-MM-DD`. Both mean 11:00 AM in the visitor's local time |
+| `start_date`, `end_date` | `YYYY-MM-DD`, in the visitor's local time. Banners start at 11:00 AM and end at 10:59 AM |
 | `guaranteed`, `step_up` | Booleans |
 | `fest_type` | `"uberfest"`, `"epicfest"`, `"superfest"` or null |
 | `uber_rate` | Percent, such as `5.0`, or null |

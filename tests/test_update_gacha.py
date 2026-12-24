@@ -36,16 +36,18 @@ class NameTests(unittest.TestCase):
             self.assertEqual(banner["name"], ug.FEST_NAMES[expected])
 
 
-class SeparateBannerTests(unittest.TestCase):
-    pool = {1: {"cats": [1], "series_id": 9}}
+class MergeTests(unittest.TestCase):
+    pools = {1: {"cats": [1], "series_id": 9}, 2: {"cats": [1, 2], "series_id": 9}}
 
-    def test_same_banner_with_other_dates_or_options_is_kept(self):
-        events = {"a": event(1), "b": event(1, start=12), "c": event(1, guaranteed=True)}
-        self.assertEqual(len(build(events, self.pool)), 3)
+    def test_same_name_and_end_date_become_one_banner(self):
+        events = {"early": event(1), "late": event(2, start=12), "g": event(1, start=14, guaranteed=True)}
+        banner, = build(events, self.pools)
+        self.assertEqual((banner["id"], banner["start_date"], len(banner["ubers"])), ("late", "2030-01-10", 2))
+        self.assertTrue(banner["guaranteed"])
 
-    def test_older_version_of_identical_record_is_dropped(self):
-        events = {"old": event(1), "new": event(1, version="200")}
-        self.assertEqual([b["id"] for b in build(events, self.pool)], ["new"])
+    def test_different_end_dates_stay_separate(self):
+        events = {"first half": event(1, end_on=dt.date(2030, 1, 15)), "second half": event(1, guaranteed=True)}
+        self.assertEqual(len(build(events, self.pools)), 2)
 
 
 class CapsuleTests(unittest.TestCase):

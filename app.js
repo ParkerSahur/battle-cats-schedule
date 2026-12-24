@@ -90,6 +90,7 @@ function showTab() {
   const wanted = location.hash.slice(1);
   const current = views.some((v) => v.dataset.view === wanted) ? wanted : views[0].dataset.view;
   for (const view of views) view.hidden = view.dataset.view !== current;
+  $(".site-tabs").hidden = views.length < 2; // only worth showing with a second page
   for (const tab of document.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === current) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
@@ -97,18 +98,17 @@ function showTab() {
 }
 
 /* ===== Gacha schedule ===== */
-const ROTATION_HOUR = 11; // banners change at 11:00 AM local time
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
 const state = { banners: [], query: "", guaranteedOnly: false, category: "active", open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
-let ticking = []; // { banner, node } for every countdown on screen
+let ticking = []; // every countdown and progress bar on the cards
 
-/** "2026-01-31" becomes 11:00 AM on that day in the visitor's own time zone. */
-function rotationTime(date) {
+/** Banners start at 11:00 AM and end at 10:59 AM, in the visitor's own time zone. */
+function rotationTime(date, isEnd) {
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(y, m - 1, d, ROTATION_HOUR);
+  return isEnd ? new Date(y, m - 1, d, 10, 59) : new Date(y, m - 1, d, 11, 0);
 }
 const normalize = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").toLowerCase();
 
@@ -121,16 +121,48 @@ function sectionOf(banner, now) {
 function duration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const [d, h, m] = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60];
-  if (d) return `${d}d ${h}h`;
-  if (h) return `${h}h ${m}m`;
-  return `${m}m ${s % 60}s`;
+  return `${d ? `${d}d ` : ""}${h}h ${m}m ${s % 60}s`;
 }
-function countdownText(banner, now) {
-  if (now < banner.start) return `Starts in ${duration(banner.start - now)}`;
-  if (now < banner.end) return `Ends in ${duration(banner.end - now)}`;
-  return "Ended";
+
+/** Show a countdown. Each digit gets a fixed-width box, so nothing jitters in any font. */
+function setClock(node, ms) {
+  const text = duration(ms);
+  if (node.dataset.value === text) return;
+  node.dataset.value = text;
+  const visual = el("span");
+  visual.setAttribute("aria-hidden", "true");
+  visual.append(...[...text].map((c) => (/\d/.test(c) ? el("span", "digit", c) : c)));
+  node.replaceChildren(el("span", "sr-only", text), visual);
 }
-const formatDate = (date) => date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+/** How far through its run a banner is, from 0 to 1. */
+function progress(banner, now) {
+  if (banner.permanent) return 1;
+  return Math.min(1, Math.max(0, (now - banner.start) / (banner.end - banner.start)));
+}
+
+/** Refresh one { banner, clock, bar } entry. */
+function updateTimer({ banner, clock, bar }, now) {
+  if (clock) setClock(clock, (now < banner.start ? banner.start : banner.end) - now);
+  if (bar) bar.style.transform = `scaleX(${progress(banner, now)})`;
+}
+
+const formatDay = (date) => date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const formatTime = (date) => date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const formatMoment = (date) => `${formatDay(date)} · ${formatTime(date)}`;
+const dateRange = (banner) => `${formatDay(banner.start)} to ${formatDay(banner.end)}`;
+
+/** "Fri, Dec 18 · 11:00 AM → Fri, Dec 25 · 10:59 AM" */
+function makeDates(banner) {
+  const line = el("span", "dates");
+  if (banner.permanent) {
+    line.append(el("span", "", `Since ${formatDay(banner.start)}`), el("span", "", "Always available"));
+  } else {
+    line.append(el("span", "", formatMoment(banner.start)), el("span", "", formatMoment(banner.end)));
+  }
+  line.lastChild.prepend(el("span", "to", "→ ")); // the arrow wraps with the end date
+  return line;
+}
 
 /** The in-game banner picture, or null when there is none to show. */
 function makeArt(url) {
@@ -152,12 +184,15 @@ function makeArt(url) {
   return frame;
 }
 
+/** Colour group for the rate pill and progress bar. */
+function tierOf(banner) {
+  if (banner.uber_rate >= 95) return "platinum";
+  return banner.uber_rate > 5 ? "boosted" : "standard";
+}
+
 /** The big "9% UBER" pill, or null when the source gives no rate. */
 function makeRate(banner) {
-  const rate = banner.uber_rate;
-  if (rate == null) return null;
-  const tier = rate >= 95 ? "platinum" : rate > 5 ? "boosted" : "standard";
-  return el("span", `rate ${tier}`, `${rate}% UBER`);
+  return banner.uber_rate == null ? null : el("span", `rate ${tierOf(banner)}`, `${banner.uber_rate}% UBER`);
 }
 
 function makeBadges(banner) {
@@ -168,8 +203,6 @@ function makeBadges(banner) {
   return badges;
 }
 
-const dateRange = (banner) => `${formatDate(banner.start)} to ${formatDate(banner.end)}`;
-
 function makeCard(banner, section, hits) {
   const card = el("article", "card");
   card.dataset.id = banner.id;
@@ -177,30 +210,40 @@ function makeCard(banner, section, hits) {
   toggle.type = "button";
   const art = makeArt(banner.banner_image);
   if (art) toggle.append(art);
-  toggle.append(el("span", "card-name", banner.name));
-
-  if (banner.description !== banner.name) toggle.append(el("span", "tagline", banner.description));
-
-  const stats = el("span", "stats");
-  const rate = makeRate(banner);
-  if (rate) stats.append(rate);
-  if (section !== "permanent") {
-    const node = el("span", "countdown", countdownText(banner, Date.now()));
-    stats.append(node);
-    ticking.push({ banner, node });
-    toggle.append(stats, el("span", "dates muted", dateRange(banner)));
-  } else {
-    toggle.append(stats);
-  }
-
   const badges = makeBadges(banner);
   if (hits.size) {
     const [first] = hits;
     badges.append(el("span", "badge match", hits.size === 1 ? `Has ${first}` : `Has ${first} +${hits.size - 1} more`));
   }
-  toggle.append(badges);
+  const head = el("span", "card-head");
+  head.append(el("span", "card-name", banner.name));
+  const rate = makeRate(banner);
+  if (rate) head.append(rate);
+  head.append(badges);
+  toggle.append(head, makeDates(banner));
+  if (banner.description !== banner.name) toggle.append(el("span", "tagline", banner.description));
+
   const total = banner.ubers.length;
-  toggle.append(el("span", "more", total ? `${total} featured Uber${total === 1 ? "" : "s"}` : "Details"));
+  const readout = el("span", "readout");
+  const timer = { banner };
+  if (section === "active" || section === "upcoming") {
+    timer.clock = el("span", "clock");
+    readout.append(el("span", "label", section === "active" ? "Ends in" : "Starts in"), timer.clock);
+  } else {
+    readout.append(el("span", "label", section === "ended" ? "Ended" : "Available"), el("span", "clock", section === "ended" ? formatDay(banner.end) : "Always"));
+  }
+  const more = el("span", "more");
+  more.append(el("span", "label", total ? `${total} Uber${total === 1 ? "" : "s"}` : "Details"), el("span", "chevron"));
+  const foot = el("span", "card-foot");
+  foot.append(readout, more);
+  toggle.append(foot);
+
+  const track = el("span", `progress ${tierOf(banner)}`);
+  track.setAttribute("aria-hidden", "true");
+  timer.bar = el("span");
+  track.append(timer.bar);
+  ticking.push(timer);
+  updateTimer(timer, Date.now());
 
   const body = el("div", "card-body");
   body.id = `ubers-${banner.id}`;
@@ -223,7 +266,7 @@ function makeCard(banner, section, hits) {
   toggle.setAttribute("aria-controls", body.id);
   toggle.addEventListener("click", () => setOpen(!card.classList.contains("open")));
   setOpen(state.open.has(banner.id));
-  card.append(toggle, body);
+  card.append(toggle, body, track);
   return card;
 }
 
@@ -261,7 +304,7 @@ function render({ autoSwitch = false } = {}) {
     state.category = Object.keys(groups).find((name) => groups[name].length) ?? state.category;
   }
   for (const [name, items] of Object.entries(groups)) {
-    $(`[data-category="${name}"] .count`).textContent = `(${items.length})`;
+    $(`[data-category="${name}"] .count`).textContent = items.length;
     $(`[data-section="${name}"] .cards`).replaceChildren(
       ...(items.length
         ? items.map(({ banner, hits }) => makeCard(banner, name, hits))
@@ -283,12 +326,26 @@ function showCategory(name) {
     tab.tabIndex = selected ? 0 : -1;
   }
   for (const panel of document.querySelectorAll("[data-section]")) panel.hidden = panel.dataset.section !== name;
+  // On narrow screens the dock scrolls sideways: keep the chosen tab in view.
+  const dock = $(".category-tabs");
+  const chosen = $(`[data-category="${name}"]`);
+  dock.scrollTo({ left: chosen.offsetLeft - (dock.clientWidth - chosen.offsetWidth) / 2 });
+}
+
+/** The dock stays on screen, so bring the list to the visitor when they pick a tab. */
+function revealList() {
+  const top = $("#list-top");
+  const { top: y } = top.getBoundingClientRect();
+  if (y < 0 || y > innerHeight * 0.6) top.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
 }
 
 function setupCategoryTabs() {
   const tabs = [...document.querySelectorAll("[data-category]")];
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => showCategory(tab.dataset.category));
+    tab.addEventListener("click", () => {
+      showCategory(tab.dataset.category);
+      revealList();
+    });
     tab.addEventListener("keydown", (e) => { // left and right arrows move between tabs
       const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!step) return;
@@ -330,17 +387,23 @@ function makeSlide(banner) {
     slide.append(art);
   }
   const info = el("span", "slide-info");
-  info.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
-  info.append(el("span", "slide-name", banner.name));
-  if (banner.description !== banner.name) info.append(el("span", "slide-tagline", banner.description));
-  const stats = el("span", "stats");
+  const tags = el("span", "slide-tags");
+  tags.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
   const rate = makeRate(banner);
-  const countdown = el("span", "countdown", countdownText(banner, Date.now()));
-  if (rate) stats.append(rate);
-  stats.append(countdown);
-  spot.ticking.push({ banner, node: countdown });
-  info.append(stats, makeBadges(banner), el("span", "dates muted", dateRange(banner)));
-  slide.append(info);
+  if (rate) tags.append(rate);
+  tags.append(makeBadges(banner));
+  const headline = el("span", "slide-headline");
+  const clock = el("span", "clock");
+  headline.append(el("span", "slide-name", banner.name), live ? " ends in " : " starts in ", clock);
+  const timer = { banner, clock };
+  spot.ticking.push(timer);
+  updateTimer(timer, Date.now());
+  info.append(tags, headline);
+  if (banner.description !== banner.name) info.append(el("span", "slide-tagline", banner.description));
+  info.append(makeDates(banner));
+  const go = el("span", "go", "→");
+  go.setAttribute("aria-hidden", "true");
+  slide.append(info, go);
   slide.addEventListener("click", () => jumpTo(banner));
   return slide;
 }
@@ -406,10 +469,7 @@ function tick() {
     buildSpotlight();
     return render();
   }
-  for (const { banner, node } of [...ticking, ...spot.ticking]) {
-    const text = countdownText(banner, now);
-    if (node.textContent !== text) node.textContent = text;
-  }
+  for (const timer of [...ticking, ...spot.ticking]) updateTimer(timer, now);
 }
 
 async function loadGacha() {
@@ -417,7 +477,7 @@ async function loadGacha() {
     const response = await fetch("data/gacha.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    const prepare = (permanent) => (b) => ({ ...b, permanent, start: rotationTime(b.start_date), end: rotationTime(b.end_date) });
+    const prepare = (permanent) => (b) => ({ ...b, permanent, start: rotationTime(b.start_date), end: rotationTime(b.end_date, true) });
     state.banners = [...data.banners.map(prepare(false)), ...data.permanent.map(prepare(true))];
     buildSpotlight();
     render();
@@ -427,10 +487,10 @@ async function loadGacha() {
     } else {
       $("#status").textContent = "No banner data yet. On GitHub, open Actions, choose “Update gacha schedule”, then Run workflow.";
     }
-    setInterval(tick, 1000);
+    setInterval(tick, 250); // more often than once a second, so no second is skipped
   } catch (error) {
     console.error(error);
-    for (const s of document.querySelectorAll("[data-section], .category-tabs")) s.hidden = true;
+    for (const s of document.querySelectorAll("[data-section], .dock")) s.hidden = true;
     $("#status").textContent = "The schedule could not be loaded. Check your connection and refresh the page.";
   }
 }
