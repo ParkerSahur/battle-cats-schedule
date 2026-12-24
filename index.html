@@ -29,12 +29,12 @@
 
   <div class="dock">
     <div class="wrap">
-      <div class="category-tabs" role="tablist" aria-label="Banner categories">
-        <button type="button" role="tab" id="tab-active" aria-controls="panel-active" data-category="active">Ongoing <span class="count"></span></button>
-        <button type="button" role="tab" id="tab-upcoming" aria-controls="panel-upcoming" data-category="upcoming">Upcoming <span class="count"></span></button>
-        <button type="button" role="tab" id="tab-ended" aria-controls="panel-ended" data-category="ended">Recently Ended <span class="count"></span></button>
-        <button type="button" role="tab" id="tab-permanent" aria-controls="panel-permanent" data-category="permanent">Always Available <span class="count"></span></button>
-      </div>
+      <nav class="category-tabs" aria-label="Jump to a group of banners">
+        <button type="button" data-category="active">Ongoing <span class="count"></span></button>
+        <button type="button" data-category="upcoming">Upcoming <span class="count"></span></button>
+        <button type="button" data-category="ended">Recently Ended <span class="count"></span></button>
+        <button type="button" data-category="permanent">Always Available <span class="count"></span></button>
+      </nav>
     </div>
   </div>
 
@@ -63,10 +63,22 @@
     </div>
     <p class="muted" id="status" role="status"></p>
 
-    <div role="tabpanel" id="panel-active" aria-labelledby="tab-active" data-section="active"><div class="cards"></div></div>
-    <div role="tabpanel" id="panel-upcoming" aria-labelledby="tab-upcoming" data-section="upcoming" hidden><div class="cards"></div></div>
-    <div role="tabpanel" id="panel-ended" aria-labelledby="tab-ended" data-section="ended" hidden><div class="cards"></div></div>
-    <div role="tabpanel" id="panel-permanent" aria-labelledby="tab-permanent" data-section="permanent" hidden><div class="cards"></div></div>
+    <section class="group" data-section="active" aria-labelledby="title-active">
+      <h2 id="title-active">Ongoing</h2>
+      <div class="cards"></div>
+    </section>
+    <section class="group" data-section="upcoming" aria-labelledby="title-upcoming">
+      <h2 id="title-upcoming">Upcoming</h2>
+      <div class="cards"></div>
+    </section>
+    <section class="group" data-section="ended" aria-labelledby="title-ended">
+      <h2 id="title-ended">Recently Ended</h2>
+      <div class="cards"></div>
+    </section>
+    <section class="group" data-section="permanent" aria-labelledby="title-permanent">
+      <h2 id="title-permanent">Always Available</h2>
+      <div class="cards"></div>
+    </section>
   </main>
 
   <footer class="wrap muted">

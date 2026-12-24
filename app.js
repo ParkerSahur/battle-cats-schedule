@@ -101,7 +101,7 @@ function showTab() {
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
-const state = { banners: [], query: "", guaranteedOnly: false, category: "active", open: new Set() };
+const state = { banners: [], query: "", guaranteedOnly: false, open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // every countdown and progress bar on the cards
 
@@ -272,8 +272,7 @@ const EMPTY_TEXT = {
   permanent: "No always-available capsules right now.",
 };
 
-/** autoSwitch: after a search or filter change, leave a tab that has no matches. */
-function render({ autoSwitch = false } = {}) {
+function render() {
   const now = Date.now();
   const query = normalize(state.query.trim());
   const groups = { active: [], upcoming: [], ended: [], permanent: [] };
@@ -295,61 +294,63 @@ function render({ autoSwitch = false } = {}) {
   groups.ended.sort((a, b) => b.banner.end - a.banner.end);
 
   const filtering = query || state.guaranteedOnly;
-  if (autoSwitch && filtering && !groups[state.category].length) {
-    state.category = Object.keys(groups).find((name) => groups[name].length) ?? state.category;
-  }
   for (const [name, items] of Object.entries(groups)) {
     $(`[data-category="${name}"] .count`).textContent = items.length;
-    $(`[data-section="${name}"] .cards`).replaceChildren(
+    const section = $(`[data-section="${name}"]`);
+    section.hidden = Boolean(filtering) && !items.length; // matches move up under the search bar
+    $(".cards", section).replaceChildren(
       ...(items.length
         ? items.map(({ banner, hits }) => makeCard(banner, name, hits))
-        : [el("p", "empty muted", filtering ? "No matches in this tab." : EMPTY_TEXT[name])]),
+        : [el("p", "empty muted", EMPTY_TEXT[name])]),
     );
   }
-  showCategory(state.category);
+  highlightTab();
   $("#status").textContent = !filtering ? ""
     : shown ? `${shown} banner${shown === 1 ? "" : "s"} found`
     : "No banners match. Try another name or turn off Guaranteed Only.";
 }
 
-/* ===== Category tabs ===== */
-function showCategory(name) {
-  state.category = name;
-  for (const tab of document.querySelectorAll("[data-category]")) {
-    const selected = tab.dataset.category === name;
-    tab.setAttribute("aria-selected", selected);
-    tab.tabIndex = selected ? 0 : -1;
-  }
-  for (const panel of document.querySelectorAll("[data-section]")) panel.hidden = panel.dataset.section !== name;
-  // On narrow screens the dock scrolls sideways: keep the chosen tab in view.
-  const dock = $(".category-tabs");
-  const chosen = $(`[data-category="${name}"]`);
-  dock.scrollTo({ left: chosen.offsetLeft - (dock.clientWidth - chosen.offsetWidth) / 2 });
-}
+/* ===== Category tabs: shortcuts that scroll to each group ===== */
+let pickedTab = null; // the tab just tapped; it stays lit until the visitor scrolls again
 
-/** The dock stays on screen, so bring the list to the visitor when they pick a tab. */
-function revealList() {
-  const top = $("#list-top");
-  const { top: y } = top.getBoundingClientRect();
-  if (y < 0 || y > innerHeight * 0.6) top.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+/** Light up the tab for the group being looked at. */
+function highlightTab() {
+  const groups = [...document.querySelectorAll("[data-section]")].filter((g) => !g.hidden);
+  if (!groups.length) return;
+  // A group counts once its top passes this line. Near the end of the page the line
+  // slides down, so the short groups at the bottom each get a turn.
+  const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+  const line = scrollY > 0 ? Math.max(160, innerHeight - remaining) : 160;
+  const passed = groups.filter((g) => g.getBoundingClientRect().top < line);
+  const current = pickedTab ?? (passed.at(-1) ?? groups[0]).dataset.section;
+  const dock = $(".category-tabs");
+  for (const tab of dock.querySelectorAll("[data-category]")) {
+    const selected = tab.dataset.category === current;
+    if (selected && tab.getAttribute("aria-current") !== "true") {
+      // On narrow screens the dock scrolls sideways: keep the lit tab in view.
+      dock.scrollTo({ left: tab.offsetLeft - (dock.clientWidth - tab.offsetWidth) / 2 });
+    }
+    tab.setAttribute("aria-current", selected);
+  }
 }
 
 function setupCategoryTabs() {
-  const tabs = [...document.querySelectorAll("[data-category]")];
-  tabs.forEach((tab, i) => {
+  for (const tab of document.querySelectorAll("[data-category]")) {
     tab.addEventListener("click", () => {
-      showCategory(tab.dataset.category);
-      revealList();
+      const group = $(`[data-section="${tab.dataset.category}"]`);
+      if (group.hidden) return; // nothing there matches the search
+      pickedTab = tab.dataset.category;
+      group.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+      highlightTab();
     });
-    tab.addEventListener("keydown", (e) => { // left and right arrows move between tabs
-      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (!step) return;
-      const next = tabs[(i + step + tabs.length) % tabs.length];
-      showCategory(next.dataset.category);
-      next.focus();
-    });
-  });
-  showCategory(state.category);
+  }
+  for (const type of ["wheel", "touchstart", "keydown", "mousedown"]) {
+    addEventListener(type, (e) => {
+      if (!e.target.closest?.(".dock")) pickedTab = null;
+    }, { passive: true });
+  }
+  addEventListener("scroll", highlightTab, { passive: true });
+  highlightTab();
 }
 
 /* ===== Spotlight ===== */
@@ -447,9 +448,9 @@ function jumpTo(banner) {
   $("#search").value = "";
   $("#guaranteed-only").setAttribute("aria-pressed", false);
   state.open.add(banner.id);
-  state.category = sectionOf(banner, Date.now());
+  pickedTab = sectionOf(banner, Date.now());
   render();
-  const card = $(`[data-section="${state.category}"] [data-id="${banner.id}"]`);
+  const card = $(`[data-section="${pickedTab}"] [data-id="${banner.id}"]`);
   if (!card) return;
   card.classList.add("highlight");
   setTimeout(() => card.classList.remove("highlight"), 2500);
@@ -495,10 +496,10 @@ showTab();
 setupCategoryTabs();
 setupSpotlight();
 addEventListener("hashchange", showTab);
-$("#search").addEventListener("input", (e) => { state.query = e.target.value; render({ autoSwitch: true }); });
+$("#search").addEventListener("input", (e) => { state.query = e.target.value; render(); });
 $("#guaranteed-only").addEventListener("click", (e) => {
   state.guaranteedOnly = !state.guaranteedOnly;
   e.currentTarget.setAttribute("aria-pressed", state.guaranteedOnly);
-  render({ autoSwitch: true });
+  render();
 });
 loadGacha();

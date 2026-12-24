@@ -74,8 +74,8 @@ button { font-family: inherit; }
   color: var(--muted); background: none; border: 1px solid transparent; border-radius: 999px; cursor: pointer;
 }
 .category-tabs button:hover { color: var(--text); }
-.category-tabs button[aria-selected="true"] { color: var(--text); background: var(--surface-2); border-color: var(--line); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 25%, transparent); }
-.category-tabs button[aria-selected="true"]::after {
+.category-tabs button[aria-current="true"] { color: var(--text); background: var(--surface-2); border-color: var(--line); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 25%, transparent); }
+.category-tabs button[aria-current="true"]::after {
   content: ""; position: absolute; bottom: 5px; left: 50%; width: 28px; height: 3px; margin-left: -14px;
   border-radius: 99px; background: var(--accent); box-shadow: 0 0 10px 1px var(--accent);
 }
@@ -122,10 +122,15 @@ button { font-family: inherit; }
 .dot[aria-current="true"]::before { width: 20px; background: var(--accent); }
 
 /* Toolbar */
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin: 48px 0 8px; scroll-margin-top: 84px; }
-.filters { display: flex; flex: 1 1 320px; min-width: 0; max-width: 580px; margin-left: auto; gap: 10px; }
+.toolbar { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 48px 0 8px; text-align: center; }
+#status { text-align: center; }
+.filters { display: flex; width: 100%; max-width: 580px; gap: 10px; }
 .filters input { flex: 1; min-width: 0; min-height: 44px; padding: 0 20px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
 .filters input::placeholder { color: var(--muted); opacity: 1; }
+
+/* Groups */
+.group { margin-top: 36px; scroll-margin-top: 84px; }
+.group h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; }
 
 /* Cards */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
