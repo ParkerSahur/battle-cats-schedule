@@ -124,15 +124,10 @@ function duration(ms) {
   return `${d ? `${d}d ` : ""}${h}h ${m}m ${s % 60}s`;
 }
 
-/** Show a countdown. Each digit gets a fixed-width box, so nothing jitters in any font. */
+/** Show a countdown. */
 function setClock(node, ms) {
   const text = duration(ms);
-  if (node.dataset.value === text) return;
-  node.dataset.value = text;
-  const visual = el("span");
-  visual.setAttribute("aria-hidden", "true");
-  visual.append(...[...text].map((c) => (/\d/.test(c) ? el("span", "digit", c) : c)));
-  node.replaceChildren(el("span", "sr-only", text), visual);
+  if (node.textContent !== text) node.textContent = text;
 }
 
 /** How far through its run a banner is, from 0 to 1. */
