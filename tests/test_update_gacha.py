@@ -48,6 +48,16 @@ class SeparateBannerTests(unittest.TestCase):
         self.assertEqual([b["id"] for b in build(events, self.pool)], ["new"])
 
 
+class CapsuleTests(unittest.TestCase):
+    def test_only_the_biggest_of_each_capsule_is_kept(self):
+        gacha = {1: {"cats": [1, 2, 3]}, 2: {"cats": [1, 2]}, 3: {"cats": [1, 2, 3]}, 4: {"cats": [1]}}
+        events = {"big": event(1, platinum="platinum"), "small": event(2, start=12, platinum="platinum"),
+                  "tie": event(3, start=11, platinum="platinum"), "legend": event(4, platinum="legend")}
+        cats = {c: {"name": [f"Cat {c}"], "rarity": 4} for c in (1, 2, 3)}
+        permanent = ug.build({"cats": cats, "gacha": gacha, "events": events}, TODAY)[1]
+        self.assertEqual(sorted(b["id"] for b in permanent), ["legend", "tie"])
+
+
 class ImageTests(unittest.TestCase):
     files = [{"name": "Gatya_bnr94.png", "url": "https://x/94"},
              {"name": "Gatya_bnr940.png", "url": "https://x/plain"},

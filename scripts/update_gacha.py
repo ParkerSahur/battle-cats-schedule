@@ -47,6 +47,8 @@ FEST_MIN_UBERS = 50      # Fests are huge; smaller sets that borrow exclusives d
 FEST_MIN_EXCLUSIVES = 3
 FEST_NAMES = {"uberfest": "Uberfest", "epicfest": "Epicfest", "superfest": "Superfest"}
 
+CAPSULE_NAMES = ("Platinum Capsule", "Legend Capsule")
+
 WIKI_API = "https://battlecats.miraheze.org/w/api.php"
 USER_AGENT = "battle-cats-schedule/1.0"
 
@@ -218,6 +220,22 @@ def newest_records(events):
     return newest.values()
 
 
+def best_capsules(items):
+    """Keep one Platinum and one Legend Capsule out of all the old versions.
+
+    The winner has the most Ubers; ties go to the latest start, then the highest gacha ID.
+    """
+    best, others = {}, []
+    rank = lambda b: (len(b["ubers"]), b["start_date"], b["gacha_id"])
+    for banner in items:
+        name = banner["name"]
+        if name not in CAPSULE_NAMES:
+            others.append(banner)
+        elif name not in best or rank(banner) > rank(best[name]):
+            best[name] = banner
+    return others + list(best.values())
+
+
 def build(data, today):
     """Return (banners, permanent)."""
     ubers = index_ubers(data["cats"])
@@ -245,7 +263,7 @@ def build(data, today):
 
         if capsule:
             fest = None
-            name = "Legend Capsule" if "legend" in capsule else "Platinum Capsule"
+            name = CAPSULE_NAMES[1] if "legend" in capsule else CAPSULE_NAMES[0]
         else:
             fest = fest_type(uber_ids, pool.get("series_id"))
             name = FEST_NAMES.get(fest) or set_name(pool, uber_ids, pools, ubers)
@@ -278,7 +296,7 @@ def build(data, today):
         print(f"Warning: no cat pool for {', '.join(missing_pool)}", file=sys.stderr)
 
     order = lambda b: (b["start_date"], b["end_date"], b["id"])
-    return sorted(banners, key=order), sorted(permanent, key=order)
+    return sorted(banners, key=order), sorted(best_capsules(permanent), key=order)
 
 
 # ---------- banner artwork ----------

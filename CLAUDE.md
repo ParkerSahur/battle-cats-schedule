@@ -32,7 +32,7 @@ The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{i
 
 ## data/gacha.json
 
-`{ last_updated, banners: [], permanent: [] }`. `last_updated` is UTC, or null before the first run. `permanent` holds Platinum and Legend Capsules and anything longer than 180 days. Each banner:
+`{ last_updated, banners: [], permanent: [] }`. `last_updated` is UTC, or null before the first run. `permanent` holds one Platinum Capsule and one Legend Capsule (the version with the most Ubers) and anything longer than 180 days. Each banner:
 
 | Field | Meaning |
 | --- | --- |
