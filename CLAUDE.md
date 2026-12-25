@@ -68,15 +68,20 @@ Guaranteed and Step-Up often run for only part of the banner, so each has its ow
 
 The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStorage` as `bc-theme`. `app.js` works out `--text` and `--on-accent` from them so text stays readable. Other colors in `style.css` derive from these.
 
-Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet, `--exclusive` pink) stay the same on every page theme. Solid means an Uber, Legend or exclusive you roll yourself; a tint means anything else.
+Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet, `--exclusive` pink) stay the same on every page theme. Track cells are tinted dark glass with white text on every theme. A rich tint with a glow means an Uber, Legend or exclusive you roll yourself.
 
 ## Seed Tracker
 
-- Everything in the `tracker` object is saved in `localStorage` as `bc-tracker`: seed, last cat, banner, Undo history, wishlist and options. Keep `last` with the seed: it decides whether 1A is a duplicate.
+- Everything in the `tracker` object is saved in `localStorage` as `bc-tracker`: seed, last cat, banner, Undo history, wishlist, saved seeds and options.
+- The saved seed in use (`tracker.profile`) follows rolls and Undo. A typed or newly found seed detaches from it, so it is never overwritten by accident. Keep `last` with the seed: it decides whether 1A is a duplicate.
 - Change the seed only through `goTo()`, which also records Undo.
 - `makeCombo()` is the cat search box used in all three places.
 - Schedule cards call `trackBanner()` and `wishlistBadge()` from `tracker.js`. The badge looks 30 rolls ahead.
 - In Find My Seed, the checkbox for the skipped Guaranteed Uber matters: that Uber moves the seed on by one.
+
+## Schedule tabs
+
+`state.tab` is `all` or one group. It starts on Ongoing and is not saved.
 
 ## Netlify credits
 

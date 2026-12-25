@@ -13,13 +13,16 @@ const MAX_ROLLS = 10;
 const HISTORY_LIMIT = 100;
 const SCHEDULE_ROLLS = 30; // how far ahead the wishlist badge on schedule cards looks
 const TOAST_MS = 8000;
+const MARKS = { uber: "●", exclusive: "✦", legend: "◆" }; // small sign on the right of a special cat
 
 /* ===== What is remembered =====
  * Everything in `tracker` is saved in the browser. `last` is the cat rolled just before slot 1
- * (0 = not known); it decides whether 1A is a duplicate. `history` holds { seed, last, bannerId }. */
+ * (0 = not known); it decides whether 1A is a duplicate. `history` holds { seed, last, bannerId, profile }.
+ * `profiles` are the saved seeds, { id, name, seed, last }. `profile` is the id of the one in use
+ * ("" = none); it follows along as you roll. */
 const tracker = {
   seed: 0, last: 0, bannerId: "", slots: 100, simulate: false, mode: "tracks",
-  history: [], wishlist: [],
+  history: [], wishlist: [], profiles: [], profile: "",
   depth: 100, findGuaranteed: true, findSimulate: false, findEnded: false,
   ...loadTracker(),
 };
@@ -42,6 +45,8 @@ function loadTracker() {
       mode: (v) => ["tracks", "seek", "find"].includes(v),
       history: (v) => Array.isArray(v) && v.every(isPoint),
       wishlist: (v) => Array.isArray(v) && v.every(isId),
+      profiles: (v) => Array.isArray(v) && v.every((p) => isPoint(p) && typeof p.id === "string" && typeof p.name === "string"),
+      profile: (v) => typeof v === "string",
     };
     for (const key of ["simulate", "findGuaranteed", "findSimulate", "findEnded"]) valid[key] = (v) => typeof v === "boolean";
     return Object.fromEntries(Object.entries(saved).filter(([key, value]) => valid[key]?.(value)));
@@ -49,7 +54,11 @@ function loadTracker() {
     return {};
   }
 }
+const activeProfile = () => tracker.profiles.find((p) => p.id === tracker.profile);
+
 function saveTracker() {
+  const profile = activeProfile();
+  if (profile && tracker.seed) Object.assign(profile, { seed: tracker.seed, last: tracker.last });
   try { localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker)); } catch { /* private mode */ }
 }
 
@@ -209,11 +218,11 @@ function makeCombo(box, { label, placeholder, getIds, onPick, keep = true }) {
 
 /* ===== Moving along the track ===== */
 
-/** Move to another seed, remembering where we were for Undo. */
-function goTo(seed, last) {
-  const before = { seed: tracker.seed, last: tracker.last, bannerId: tracker.bannerId };
+/** Move to another seed, remembering where we were for Undo. `profile` is the saved seed it belongs to. */
+function goTo(seed, last, profile = tracker.profile) {
+  const before = { seed: tracker.seed, last: tracker.last, bannerId: tracker.bannerId, profile: tracker.profile };
   tracker.history = [...tracker.history, before].slice(-HISTORY_LIMIT);
-  Object.assign(tracker, { seed, last });
+  Object.assign(tracker, { seed, last, profile });
   extraSlots = 0;
   renderTracker();
 }
@@ -223,6 +232,7 @@ function undo() {
   if (!before) return;
   tracker.seed = before.seed;
   tracker.last = before.last;
+  tracker.profile = before.profile ?? "";
   if (bannerById(before.bannerId)) tracker.bannerId = before.bannerId;
   extraSlots = 0;
   hideToast();
@@ -250,7 +260,8 @@ function readSeed() {
   const seed = Number(text);
   const valid = text === "" || (/^\d+$/.test(text) && seed >= 1 && seed <= MAX_SEED);
   $("#seed-error").textContent = valid ? "" : `A seed is a whole number from 1 to ${MAX_SEED}.`;
-  if (valid && seed !== tracker.seed) goTo(seed, 0);
+  // A typed seed is a new one, so it must not overwrite the saved seed in use.
+  if (valid && seed !== tracker.seed) goTo(seed, 0, "");
 }
 
 /* ===== Track A / B ===== */
@@ -266,7 +277,20 @@ function makeRoll(roll, banner, { tag = "", bonus = "", impossible = false } = {
   chip.disabled = impossible;
   if (tag) chip.append(el("span", "cat-tag", tag));
   chip.append(el("span", "cat-name", roll.name));
-  if (bonus || roll.next.track !== roll.track) chip.append(el("span", "cat-to", ` → ${roll.next.label}`));
+  const jumps = bonus || roll.next.track !== roll.track;
+  if (MARKS[color] || jumps) {
+    const side = el("span", "cat-side");
+    if (MARKS[color]) {
+      const mark = el("span", "cat-mark", MARKS[color]);
+      mark.setAttribute("aria-hidden", "true");
+      side.append(mark);
+    }
+    if (jumps) {
+      side.append(el("span", "cat-to", `→ ${roll.next.label}`));
+      chip.dataset.to = roll.next.label; // for the hover path
+    }
+    chip.append(side);
+  }
   chip.title = impossible ? "Cannot happen after your last cat" : `Roll this. You land on ${roll.next.label}`;
   chip.addEventListener("click", () => {
     const from = `${roll.slot}${roll.track}`;
@@ -279,25 +303,244 @@ function makeRoll(roll, banner, { tag = "", bonus = "", impossible = false } = {
 
 function makeHalf(cell, banner, multi) {
   const half = el("div", "track-half");
-  const cells = el("div", "cells");
-  half.append(el("span", "slot", cell.label), cells);
+  // A possible duplicate is one card split in two: the Rare, then what it turns into.
+  const stack = el("div", cell.reroll ? "stack dup" : "stack");
+  half.append(el("span", "slot", cell.label), stack);
   // On 1A the cat before is known, so a duplicate there is certain and the plain cat is impossible.
   const certain = cell.label === "1A" && cell.reroll && cell.catId === tracker.last;
   const add = (roll, options) => {
     const pair = el("div", "pair");
     pair.append(makeRoll(roll, banner, options));
-    if (multi && !options.impossible) {
+    if (multi) {
       const bonus = el("div", "bonus");
       for (const type of ["guaranteed", "stepUp"]) {
-        if (roll[type]) bonus.append(makeRoll(roll[type], banner, { bonus: drawName(type), tag: `${drawName(type)}${options.tag ? " after duplicate" : ""}` }));
+        if (!options.impossible && roll[type]) bonus.append(makeRoll(roll[type], banner, { bonus: drawName(type), tag: `${drawName(type)}${options.tag ? " after duplicate" : ""}` }));
       }
       pair.append(bonus);
     }
-    cells.append(pair);
+    stack.append(pair);
   };
   add(cell, { impossible: Boolean(certain) });
   if (cell.reroll) add(cell.reroll, { tag: certain ? "Duplicate, becomes" : "If duplicate" });
   return half;
+}
+
+/** The "Track A | Track B" titles, above the table and in the pinned bar. */
+function makeHead(extra) {
+  const head = el("div", "track-row head-row");
+  for (const name of ["Track A", "Track B"]) {
+    const pair = el("div", "pair track-head");
+    pair.append(el("span", "label", name));
+    if (extra) pair.append(el("span", "label", extra));
+    head.append(pair);
+  }
+  return head;
+}
+
+/* ===== Next hits ===== */
+
+/** Chips that jump to the first cat of each kind in the rows on screen. */
+function renderNextHits(track) {
+  const nav = $("#next-hits");
+  if (!track) return nav.replaceChildren();
+  const cells = track.a.flatMap((a, i) => [a, track.b[i]]); // 1A, 1B, 2A, 2B...
+  const possible = cells.filter((c) => !(c.label === "1A" && c.reroll && c.catId === tracker.last));
+  const switcher = cells.find((c) => c.reroll && c.reroll.next.track !== c.track);
+  const hits = [
+    ["exclusive", "Fest", possible.find((c) => colorOf(c.catId) === "exclusive")],
+    ["uber", "Uber", possible.find((c) => c.rarity === "uber" && c.catId > 0)],
+    ["legend", "Legend", possible.find((c) => c.rarity === "legend" && c.catId > 0)],
+    ["switch", "Switch", switcher, switcher?.reroll.label],
+    ["wish", "Wishlist", possible.find((c) => isWished(c.catId))],
+  ];
+  nav.replaceChildren(...hits.filter(([, , cell]) => cell).map(([kind, name, cell, target = cell.label]) => {
+    const chip = button(`hit ${kind}`, `Next ${name}: `, () => highlightCell(target));
+    chip.append(el("strong", "", cell.label));
+    chip.title = kind === "switch" ? `${cell.name} can be a duplicate here` : cell.name;
+    return chip;
+  }));
+}
+
+/* ===== Hover path: from a cell that jumps to the cell where you land ===== */
+function clearTrace() {
+  for (const node of document.querySelectorAll(".trace-from, .trace-to")) node.classList.remove("trace-from", "trace-to");
+  $("#track .trace-line")?.remove();
+}
+
+function trace(from) {
+  clearTrace();
+  const to = $(`#track [data-label="${from.dataset.to}"]`);
+  if (!to) return; // it lands below the last row shown
+  from.classList.add("trace-from");
+  to.classList.add("trace-to");
+  const holder = $("#track").getBoundingClientRect();
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const rightward = b.left > a.left + 1;
+  const leftward = b.left < a.left - 1;
+  const x1 = (rightward ? a.right : leftward ? a.left : a.left + 14) - holder.left;
+  const x2 = (rightward ? b.left : leftward ? b.right : b.left + 14) - holder.left;
+  const y1 = a.top + a.height / 2 - holder.top;
+  const y2 = b.top + b.height / 2 - holder.top;
+  const bend = (x2 - x1) / 2;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "trace-line");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", `M${x1} ${y1} C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);
+  svg.append(path);
+  $("#track").append(svg);
+}
+
+function setupTrace() {
+  const holder = $("#track");
+  const enter = (e) => {
+    const chip = e.target.closest("[data-to]");
+    if (chip) trace(chip);
+  };
+  const leave = (e) => {
+    const chip = e.target.closest("[data-to]");
+    if (chip && !chip.contains(e.relatedTarget)) clearTrace();
+  };
+  holder.addEventListener("pointerover", enter);
+  holder.addEventListener("pointerout", leave);
+  holder.addEventListener("focusin", enter);
+  holder.addEventListener("focusout", leave);
+}
+
+/* ===== Pinned bar ===== */
+function updateMiniBar() {
+  const form = $("#track-form").getBoundingClientRect();
+  const table = $("#track").getBoundingClientRect();
+  $("#minibar").hidden = !(form.height && form.bottom < 0 && table.bottom > 140 && $("#track .head-row"));
+}
+
+/* ===== Seed box: copy, and saved seeds ===== */
+let copiedTimer = 0;
+async function copySeed() {
+  if (!tracker.seed) return;
+  let done = true;
+  try {
+    await navigator.clipboard.writeText(String(tracker.seed));
+  } catch { // older browsers, or no permission
+    $("#seed").select();
+    done = document.execCommand("copy");
+  }
+  $("#seed-copied").textContent = done ? "Copied!" : "Could not copy";
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => { $("#seed-copied").textContent = ""; }, 1800);
+}
+
+let renaming = ""; // id of the saved seed being renamed
+let deleting = ""; // id of the saved seed waiting for a second tap on Delete
+
+function showProfiles(open) {
+  renaming = deleting = "";
+  $("#profiles").hidden = !open;
+  $("#profiles-toggle").setAttribute("aria-expanded", open);
+  if (open) renderProfiles();
+}
+
+/** A text box with a button, where Enter does not send the seed form. */
+function nameForm(value, label, action, onSave) {
+  const row = el("div", "name-form");
+  const input = el("input");
+  Object.assign(input, { type: "text", value, maxLength: 30, placeholder: "Name, e.g. Main", autocomplete: "off" });
+  input.setAttribute("aria-label", label);
+  const save = () => { if (input.value.trim()) onSave(input.value.trim()); else input.focus(); };
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); save(); }
+  });
+  row.append(input, button("btn small primary", action, save));
+  return row;
+}
+
+/** Redraw the popover after a change. Focus goes back into it, so the keyboard is not lost. */
+function changedProfiles() {
+  renaming = deleting = "";
+  saveTracker();
+  renderProfileButton();
+  renderProfiles();
+  $("#profiles button")?.focus();
+}
+
+function renderProfileButton() {
+  $("#profiles-toggle").textContent = `${activeProfile()?.name ?? "Saved Seeds"} ▾`;
+}
+
+function renderProfiles() {
+  const box = $("#profiles");
+  const rows = tracker.profiles.map((p) => {
+    const item = el("li", p.id === tracker.profile ? "current" : "");
+    if (p.id === renaming) {
+      item.append(nameForm(p.name, `New name for ${p.name}`, "Save", (name) => { p.name = name; changedProfiles(); }));
+      return item;
+    }
+    const use = button("profile-use", "", () => {
+      showProfiles(false);
+      goTo(p.seed, p.last, p.id);
+      showToast(`Switched to ${p.name}`);
+    });
+    use.append(el("strong", "", p.name), el("span", "", p.seed));
+    use.setAttribute("aria-current", p.id === tracker.profile);
+    const rename = button("btn small", "Rename", () => {
+      renaming = p.id;
+      deleting = "";
+      renderProfiles();
+      $("#profiles li input").focus();
+    });
+    const remove = button("btn small", p.id === deleting ? "Sure?" : "Delete", () => {
+      if (deleting !== p.id) {
+        deleting = p.id;
+        renderProfiles();
+        return $("#profiles .confirm").focus();
+      }
+      tracker.profiles = tracker.profiles.filter((other) => other !== p);
+      if (tracker.profile === p.id) tracker.profile = "";
+      changedProfiles();
+    });
+    rename.setAttribute("aria-label", `Rename ${p.name}`);
+    remove.setAttribute("aria-label", p.id === deleting ? `Really delete ${p.name}` : `Delete ${p.name}`);
+    if (p.id === deleting) remove.classList.add("confirm");
+    item.append(use, rename, remove);
+    return item;
+  });
+  const list = el("ul");
+  list.append(...rows);
+  const parts = [el("p", "label", "Saved seeds"), rows.length ? list : el("p", "muted", "None yet.")];
+  if (tracker.seed) {
+    parts.push(nameForm("", "Name for the current seed", "Save current", (name) => {
+      // The same name again updates that saved seed.
+      let profile = tracker.profiles.find((p) => normalize(p.name) === normalize(name));
+      if (!profile) {
+        profile = { id: `p${Date.now().toString(36)}`, name };
+        tracker.profiles.push(profile);
+      }
+      Object.assign(profile, { name, seed: tracker.seed, last: tracker.last });
+      tracker.profile = profile.id;
+      changedProfiles();
+    }));
+    parts.push(el("p", "muted", "The seed in use updates as you roll."));
+  } else {
+    parts.push(el("p", "muted", "Enter a seed above to save it."));
+  }
+  box.replaceChildren(...parts);
+}
+
+function setupSeedBox() {
+  $("#seed-copy").addEventListener("click", copySeed);
+  $("#profiles-toggle").addEventListener("click", () => showProfiles($("#profiles").hidden));
+  // composedPath, because a tap inside the popover may redraw it before this runs.
+  document.addEventListener("click", (e) => {
+    const inside = e.composedPath().some((node) => node.id === "profiles" || node.id === "profiles-toggle");
+    if (!inside && !$("#profiles").hidden) showProfiles(false);
+  });
+  $(".seed-field").addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("#profiles").hidden) return;
+    showProfiles(false);
+    $("#profiles-toggle").focus();
+  });
 }
 
 /** What to say about Guaranteed on the chosen banner. */
@@ -333,6 +576,11 @@ function renderTracks() {
   $("#last-reset").hidden = !tracker.last;
   $("#undo").disabled = !tracker.history.length;
   $("#color-key").hidden = !track;
+  $("#seed-copy").disabled = !tracker.seed;
+  $("#mini-seed").textContent = tracker.seed || "";
+  $("#mini-undo").disabled = !tracker.history.length;
+  $("#mini-head").replaceChildren();
+  renderNextHits(track);
   renderWishlist(track ? rolling : null, slots);
 
   const holder = $("#track");
@@ -347,13 +595,9 @@ function renderTracks() {
     return holder.replaceChildren(empty);
   }
   const extra = rolling.guaranteed ? (rolling.step_up ? "Guaranteed / Step-Up" : "Guaranteed") : "Step-Up";
-  const head = el("div", "track-row");
-  for (const name of ["Track A", "Track B"]) {
-    const pair = el("div", "pair track-head");
-    pair.append(el("span", "label", name));
-    if (multi) pair.append(el("span", "label", extra));
-    head.append(pair);
-  }
+  const head = makeHead(multi && extra);
+  $("#mini-head").classList.toggle("multi", multi);
+  $("#mini-head").replaceChildren(makeHead(multi && extra));
   holder.replaceChildren(head, ...track.a.map((a, i) => {
     const row = el("div", "track-row");
     row.append(makeHalf(a, banner, multi), makeHalf(track.b[i], banner, multi));
@@ -366,7 +610,9 @@ function highlightCell(label) {
   const chip = $(`#track [data-label="${label}"]`);
   if (!chip) return;
   $("#track .found")?.classList.remove("found");
+  void chip.offsetWidth; // lets the pulse start again on the same cell
   chip.classList.add("found");
+  setTimeout(() => chip.classList.remove("found"), 2600);
   chip.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
   chip.focus({ preventScroll: true });
 }
@@ -605,7 +851,7 @@ function renderMatches() {
       card.append(el("p", "muted", `Only right if you rolled ${catName(match.startLastCatId)} just before Roll 1.`));
     }
     card.append(next, button("btn primary", "Use This Seed", () => {
-      goTo(seed, last);
+      goTo(seed, last, "");
       tracker.bannerId = bannerId;
       setMode("tracks");
       showToast(`Now using seed ${seed}`);
@@ -725,6 +971,8 @@ function renderTracker() {
   if (tracker.mode === "seek") renderSeek();
   if (tracker.mode === "find") renderFind();
   saveTracker();
+  renderProfileButton();
+  updateMiniBar();
 }
 
 function setupTracker() {
@@ -741,6 +989,12 @@ function setupTracker() {
   $("#simulate").addEventListener("click", () => { tracker.simulate = !tracker.simulate; renderTracker(); });
   $("#last-reset").addEventListener("click", () => goTo(tracker.seed, 0));
   $("#undo").addEventListener("click", undo);
+  $("#mini-undo").addEventListener("click", undo);
+  addEventListener("scroll", updateMiniBar, { passive: true });
+  addEventListener("resize", () => { clearTrace(); updateMiniBar(); });
+  addEventListener("hashchange", () => { showProfiles(false); updateMiniBar(); });
+  setupTrace();
+  setupSeedBox();
   makeCombo($("#wish-combo"), {
     label: "Add an Uber to the wishlist",
     placeholder: "Add an Uber",

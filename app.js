@@ -101,7 +101,7 @@ function showTab() {
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
-const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, open: new Set() };
+const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, tab: "active", open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // every countdown and progress bar on the cards
 
@@ -220,7 +220,6 @@ function makeArt(url) {
   img.addEventListener("error", () => {
     brokenImages.add(url);
     frame.classList.add("broken");
-    frame.closest(".slide")?.classList.remove("has-art");
   });
   img.src = url; // set last, so the settings above apply to the request
   frame.append(img);
@@ -355,11 +354,15 @@ function render() {
   groups.upcoming.sort((a, b) => a.banner.start - b.banner.start);
   groups.ended.sort((a, b) => b.banner.end - a.banner.end);
 
-  const filtering = query || state.guaranteedOnly;
+  const filtering = Boolean(query || state.guaranteedOnly);
+  const all = state.tab === "all";
+  $('[data-category="all"] .count').textContent = shown;
   for (const [name, items] of Object.entries(groups)) {
     $(`[data-category="${name}"] .count`).textContent = items.length;
     const section = $(`[data-section="${name}"]`);
-    section.hidden = Boolean(filtering) && !items.length; // matches move up under the search bar
+    // One tab shows one group. All shows every group, minus those a search has emptied.
+    section.hidden = all ? filtering && !items.length : state.tab !== name || (filtering && !items.length);
+    section.classList.toggle("solo", !all); // the tab already names it, so the title is not needed
     $(".cards", section).replaceChildren(
       ...(items.length
         ? items.map(({ banner, hits }) => makeCard(banner, name, hits))
@@ -367,27 +370,39 @@ function render() {
     );
   }
   highlightTab();
+  const here = all ? shown : groups[state.tab].length;
   $("#status").textContent = !filtering ? ""
-    : shown ? `${shown} banner${shown === 1 ? "" : "s"} found`
-    : "No banners match. Try another name or turn off Guaranteed Only.";
+    : !shown ? "No banners match. Try another name or turn off Guaranteed Only."
+    : all || here === shown ? `${shown} banner${shown === 1 ? "" : "s"} found`
+    : `${here} of ${shown} matches are in this tab`;
+  renderGuide(groups, filtering && shown > 0);
 }
 
-/* ===== Category tabs: shortcuts that scroll to each group ===== */
-let pickedTab = null; // the tab just tapped; it stays lit until the visitor scrolls again
+/* ===== Category tabs: each shows one group of banners ===== */
+const TAB_NAMES = { active: "Ongoing", upcoming: "Upcoming", ended: "Recently Ended", permanent: "Always Available" };
 
-/** Light up the tab for the group being looked at. */
+/** When the chosen tab is empty, offer the tabs that do have something. */
+function renderGuide(groups, filtering) {
+  const guide = $("#tab-guide");
+  const others = Object.entries(groups).filter(([name, items]) => name !== state.tab && items.length);
+  guide.hidden = state.tab === "all" || groups[state.tab].length > 0 || !others.length;
+  if (guide.hidden) return guide.replaceChildren();
+  guide.replaceChildren(
+    el("p", "muted", filtering ? `No matches in ${TAB_NAMES[state.tab]}. Try:` : "See what else there is:"),
+    ...others.map(([name, items]) => {
+      const button = el("button", "btn", `${TAB_NAMES[name]} (${items.length}) →`);
+      button.type = "button";
+      button.addEventListener("click", () => selectTab(name));
+      return button;
+    }),
+  );
+}
+
+/** Light up the chosen tab. */
 function highlightTab() {
-  const groups = [...document.querySelectorAll("[data-section]")].filter((g) => !g.hidden);
-  if (!groups.length) return;
-  // A group counts once its top passes this line. Near the end of the page the line
-  // slides down, so the short groups at the bottom each get a turn.
-  const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
-  const line = scrollY > 0 ? Math.max(160, innerHeight - remaining) : 160;
-  const passed = groups.filter((g) => g.getBoundingClientRect().top < line);
-  const current = pickedTab ?? (passed.at(-1) ?? groups[0]).dataset.section;
   const dock = $(".category-tabs");
   for (const tab of dock.querySelectorAll("[data-category]")) {
-    const selected = tab.dataset.category === current;
+    const selected = tab.dataset.category === state.tab;
     if (selected && tab.getAttribute("aria-current") !== "true") {
       // On narrow screens the dock scrolls sideways: keep the lit tab in view.
       dock.scrollTo({ left: tab.offsetLeft - (dock.clientWidth - tab.offsetWidth) / 2 });
@@ -396,22 +411,18 @@ function highlightTab() {
   }
 }
 
+function selectTab(name) {
+  state.tab = name;
+  render();
+  // If the dock is stuck to the top, go back to where this group starts.
+  const start = $('[data-view="gacha"] .hero').getBoundingClientRect().bottom + scrollY;
+  if (scrollY > start) scrollTo({ top: start });
+}
+
 function setupCategoryTabs() {
   for (const tab of document.querySelectorAll("[data-category]")) {
-    tab.addEventListener("click", () => {
-      const group = $(`[data-section="${tab.dataset.category}"]`);
-      if (group.hidden) return; // nothing there matches the search
-      pickedTab = tab.dataset.category;
-      group.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
-      highlightTab();
-    });
+    tab.addEventListener("click", () => selectTab(tab.dataset.category));
   }
-  for (const type of ["wheel", "touchstart", "keydown", "mousedown"]) {
-    addEventListener(type, (e) => {
-      if (!e.target.closest?.(".dock")) pickedTab = null;
-    }, { passive: true });
-  }
-  addEventListener("scroll", highlightTab, { passive: true });
   highlightTab();
 }
 
@@ -439,29 +450,20 @@ function makeSlide(banner) {
   const live = banner.section === "active";
   const slide = el("button", "slide");
   slide.type = "button";
-  const art = makeArt(artFor(banner));
-  if (art) {
-    slide.classList.add("has-art");
-    slide.append(art);
-  }
-  const info = el("span", "slide-info");
-  const tags = el("span", "slide-tags");
-  tags.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
+  slide.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
+  const title = el("span", "slide-title");
+  title.append(el("span", "slide-name", banner.name));
   const rate = makeRate(banner);
-  if (rate) tags.append(rate);
-  tags.append(makeBadges(banner));
-  const headline = el("span", "slide-headline");
+  if (rate) title.append(rate);
   const clock = el("span", "clock");
-  headline.append(el("span", "slide-name", banner.name), live ? " ends in " : " starts in ", clock);
+  const when = el("span", "slide-when");
+  when.append(live ? "ends in " : "starts in ", clock);
   const timer = { banner, clock };
   spot.ticking.push(timer);
   updateTimer(timer, Date.now());
-  info.append(tags, headline);
-  if (banner.description !== banner.name) info.append(el("span", "slide-tagline", banner.description));
-  info.append(makeDates(banner));
   const go = el("span", "go", "→");
   go.setAttribute("aria-hidden", "true");
-  slide.append(info, go);
+  slide.append(title, when, go);
   slide.addEventListener("click", () => jumpTo(banner));
   return slide;
 }
@@ -510,9 +512,11 @@ function jumpTo(banner) {
   $("#search").value = "";
   $("#guaranteed-only").setAttribute("aria-pressed", false);
   state.open.add(banner.id);
-  pickedTab = sectionOf(banner, Date.now());
+  const section = sectionOf(banner, Date.now());
+  if (!section) return;
+  state.tab = section;
   render();
-  const card = $(`[data-section="${pickedTab}"] [data-id="${banner.id}"]`);
+  const card = $(`[data-section="${section}"] [data-id="${banner.id}"]`);
   if (!card) return;
   card.classList.add("highlight");
   setTimeout(() => card.classList.remove("highlight"), 2500);
