@@ -14,6 +14,7 @@ function el(tag, className, text) {
 const THEME_KEY = "bc-theme";
 const PRESETS = {
   "Default Black-Blue": { "bg-start": "#040711", "bg-end": "#0c2454", accent: "#4da3ff" },
+  "Midnight Gold": { "bg-start": "#050b16", "bg-end": "#0f2340", accent: "#e3b04b" },
   "Midnight Purple": { "bg-start": "#08040f", "bg-end": "#2b1458", accent: "#c094ff" },
   "Deep Forest": { "bg-start": "#020a07", "bg-end": "#0b3b2a", accent: "#45e6a5" },
   "Ember": { "bg-start": "#0e0503", "bg-end": "#4a1a0c", accent: "#ff9552" },
@@ -48,6 +49,7 @@ function applyTheme(theme) {
   }
   root.setProperty("--text", readableOn((luminance(theme["bg-start"]) + luminance(theme["bg-end"])) / 2));
   root.setProperty("--on-accent", readableOn(luminance(theme.accent)));
+  document.documentElement.classList.toggle("light-page", root.getPropertyValue("--text") === "#05070e");
   $('meta[name="theme-color"]').content = theme["bg-start"];
 }
 
@@ -81,7 +83,124 @@ function setupTheme() {
     button.addEventListener("click", () => change(colors));
     $("#presets").append(button);
   }
-  $("#reset-theme").addEventListener("click", () => change(DEFAULT_THEME));
+  $("#reset-theme").addEventListener("click", () => { change(DEFAULT_THEME); chooseBackdrop(BACKDROPS[0]); });
+}
+
+/* ===== Background ===== */
+const BACKDROP_KEY = "bc-backdrop";
+/* Still pictures in images/stages. `sky` is the color of a picture's top edge, to fill above it. */
+const STAGES = [
+  ["cloud-tops", "Cloud Tops", "#075ad2"], ["grassland", "Grassland", "#1e2a9a"], ["desert", "Desert", "#4695df"],
+  ["ice-cavern", "Ice Cavern", "#000001"], ["sunken-sea", "Sunken Sea", "#46cdf1"], ["ruined-city", "Ruined City", "#bd7633"],
+  ["moon", "Moon", "#040d2a"], ["graveyard", "Graveyard", "#1a3d38"], ["forest", "Forest", "#9ecceb"],
+  ["misty-woods", "Misty Woods", "#ffffff"],
+].map(([id, name, sky]) => ({ choice: `stage-${id}`, name, sky, url: `images/stages/${id}.webp` }));
+// The first is the default.
+const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal", "painted", ...STAGES.map((s) => s.choice)];
+
+/** Which layers each style shows is decided in style.css. */
+function applyBackdrop(style) {
+  const root = document.documentElement;
+  const stage = STAGES.find((s) => s.choice === style);
+  root.dataset.backdrop = stage ? "stage" : style; // the stages share one look
+  if (stage) {
+    $(".stage").style.backgroundColor = stage.sky;
+    $(".stage i").style.backgroundImage = `url("${stage.url}")`;
+  }
+  for (const button of document.querySelectorAll("[data-backdrop-choice]")) {
+    button.setAttribute("aria-pressed", button.dataset.backdropChoice === style);
+  }
+}
+
+function chooseBackdrop(style) {
+  applyBackdrop(style);
+  try { localStorage.setItem(BACKDROP_KEY, style); } catch { /* private mode */ }
+}
+
+/** Stars are box-shadows of three tiny dots, so twinkling costs almost nothing. */
+function makeStars() {
+  let seed = 41; // the same sky on every visit
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const group of document.querySelectorAll(".stars i")) {
+    group.style.boxShadow = Array.from({ length: 18 }, () => {
+      const x = (random() * 100).toFixed(1);
+      const y = random() ** 1.7 * 80; // more of them near the top
+      const strength = Math.round((35 + random() * 60) * (1 - y / 110)); // fading downward
+      const spread = random() > 0.85 ? 0.5 : 0;
+      return `${x}vw ${y.toFixed(1)}vh 0 ${spread}px color-mix(in srgb, var(--text) ${strength}%, transparent)`;
+    }).join();
+  }
+}
+
+/** The faint clock face behind each page title. */
+function makeDials() {
+  const ring = (r, more = "") => `<circle cx="300" cy="300" r="${r}" ${more}/>`;
+  // With pathLength 360, a dash pattern is measured in degrees, which makes even ticks.
+  const ticks = (r, width, dash, gap) => ring(r, `class="ticks" pathLength="360" stroke-width="${width}" stroke-dasharray="${dash} ${gap}"`);
+  const cardinals = [0, 90, 180, 270].map((turn) => `<path transform="rotate(${turn} 300 300)" d="M300 4l5 12-5 12-5-12z"/>`).join("");
+  const svg = (className, body) => `<svg class="${className}" viewBox="0 0 600 600">${body}</svg>`;
+  const face = svg("dial-face",
+    ring(236) + ring(228) + ring(168) + ring(104, 'stroke-dasharray="2 6"') +
+    ticks(220, 10, 0.25, 5.75) + ticks(218, 16, 0.4, 29.6) +
+    '<path d="M300 64v40M300 496v40M64 300h40M496 300h40"/>');
+  const turning = svg("dial-ring", ring(286) + ring(262) + ticks(278, 8, 0.2, 1.8) + ticks(276, 14, 0.35, 9.65) + cardinals);
+  for (const hero of document.querySelectorAll(".hero")) {
+    const dial = el("div", "dial");
+    dial.setAttribute("aria-hidden", "true");
+    dial.innerHTML = face + turning; // fixed markup from above, no data in it
+    hero.append(dial);
+  }
+}
+
+/** A button with a small picture for each stage. The pictures load when the panel is opened. */
+function makeStagePicker() {
+  for (const stage of STAGES) {
+    const button = el("button", "stage-choice");
+    button.type = "button";
+    button.dataset.backdropChoice = stage.choice;
+    const picture = el("img");
+    picture.alt = "";
+    picture.loading = "lazy";
+    picture.src = stage.url;
+    button.append(picture, el("span", "", stage.name));
+    $("#stage-picker").append(button);
+  }
+}
+
+function setupBackdrop() {
+  makeStagePicker(); // first, so its buttons are wired up and marked below
+  addEventListener("scroll", holdBackdrop, { passive: true });
+  addEventListener("scroll", dropBackdrop, { passive: true });
+  reducedMotion.addEventListener("change", dropBackdrop);
+  dropBackdrop();
+  makeStars();
+  makeDials();
+  let saved = null;
+  try { saved = localStorage.getItem(BACKDROP_KEY); } catch { /* private mode */ }
+  applyBackdrop(BACKDROPS.includes(saved) ? saved : BACKDROPS[0]);
+  for (const button of document.querySelectorAll("[data-backdrop-choice]")) {
+    button.addEventListener("click", () => chooseBackdrop(button.dataset.backdropChoice));
+  }
+}
+
+/** Hold the background still while scrolling. The frosted cards re-blur whatever moves behind
+ *  them, so this is what keeps scrolling smooth. */
+let scrollTimer = 0;
+function holdBackdrop() {
+  document.documentElement.classList.add("scrolling");
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => document.documentElement.classList.remove("scrolling"), 200);
+}
+
+/** The background moves down a little as you scroll down (--drop, used in style.css). */
+function dropBackdrop() {
+  const drop = reducedMotion.matches ? 0 : Math.min(scrollY * 0.25, 220);
+  $(".backdrop").style.setProperty("--drop", `${Math.round(drop)}px`);
+}
+
+/** Tint the glow behind the title to match the banner in the ticker: warm for Fests and 9%+. */
+function tintBackdrop(banner) {
+  document.documentElement.dataset.tint = !banner ? "" : banner.fest_type || banner.uber_rate >= 9 ? "warm" : "cool";
 }
 
 /* ===== Tabs ===== */
@@ -101,7 +220,7 @@ function showTab() {
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
-const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, open: new Set() };
+const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, tab: "active", open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // every countdown and progress bar on the cards
 
@@ -220,7 +339,6 @@ function makeArt(url) {
   img.addEventListener("error", () => {
     brokenImages.add(url);
     frame.classList.add("broken");
-    frame.closest(".slide")?.classList.remove("has-art");
   });
   img.src = url; // set last, so the settings above apply to the request
   frame.append(img);
@@ -355,11 +473,15 @@ function render() {
   groups.upcoming.sort((a, b) => a.banner.start - b.banner.start);
   groups.ended.sort((a, b) => b.banner.end - a.banner.end);
 
-  const filtering = query || state.guaranteedOnly;
+  const filtering = Boolean(query || state.guaranteedOnly);
+  const all = state.tab === "all";
+  $('[data-category="all"] .count').textContent = shown;
   for (const [name, items] of Object.entries(groups)) {
     $(`[data-category="${name}"] .count`).textContent = items.length;
     const section = $(`[data-section="${name}"]`);
-    section.hidden = Boolean(filtering) && !items.length; // matches move up under the search bar
+    // One tab shows one group. All shows every group, minus those a search has emptied.
+    section.hidden = all ? filtering && !items.length : state.tab !== name || (filtering && !items.length);
+    section.classList.toggle("solo", !all); // the tab already names it, so the title is not needed
     $(".cards", section).replaceChildren(
       ...(items.length
         ? items.map(({ banner, hits }) => makeCard(banner, name, hits))
@@ -367,27 +489,39 @@ function render() {
     );
   }
   highlightTab();
+  const here = all ? shown : groups[state.tab].length;
   $("#status").textContent = !filtering ? ""
-    : shown ? `${shown} banner${shown === 1 ? "" : "s"} found`
-    : "No banners match. Try another name or turn off Guaranteed Only.";
+    : !shown ? "No banners match. Try another name or turn off Guaranteed Only."
+    : all || here === shown ? `${shown} banner${shown === 1 ? "" : "s"} found`
+    : `${here} of ${shown} matches are in this tab`;
+  renderGuide(groups, filtering && shown > 0);
 }
 
-/* ===== Category tabs: shortcuts that scroll to each group ===== */
-let pickedTab = null; // the tab just tapped; it stays lit until the visitor scrolls again
+/* ===== Category tabs: each shows one group of banners ===== */
+const TAB_NAMES = { active: "Ongoing", upcoming: "Upcoming", ended: "Recently Ended", permanent: "Always Available" };
 
-/** Light up the tab for the group being looked at. */
+/** When the chosen tab is empty, offer the tabs that do have something. */
+function renderGuide(groups, filtering) {
+  const guide = $("#tab-guide");
+  const others = Object.entries(groups).filter(([name, items]) => name !== state.tab && items.length);
+  guide.hidden = state.tab === "all" || groups[state.tab].length > 0 || !others.length;
+  if (guide.hidden) return guide.replaceChildren();
+  guide.replaceChildren(
+    el("p", "muted", filtering ? `No matches in ${TAB_NAMES[state.tab]}. Try:` : "See what else there is:"),
+    ...others.map(([name, items]) => {
+      const button = el("button", "btn", `${TAB_NAMES[name]} (${items.length}) →`);
+      button.type = "button";
+      button.addEventListener("click", () => selectTab(name));
+      return button;
+    }),
+  );
+}
+
+/** Light up the chosen tab. */
 function highlightTab() {
-  const groups = [...document.querySelectorAll("[data-section]")].filter((g) => !g.hidden);
-  if (!groups.length) return;
-  // A group counts once its top passes this line. Near the end of the page the line
-  // slides down, so the short groups at the bottom each get a turn.
-  const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
-  const line = scrollY > 0 ? Math.max(160, innerHeight - remaining) : 160;
-  const passed = groups.filter((g) => g.getBoundingClientRect().top < line);
-  const current = pickedTab ?? (passed.at(-1) ?? groups[0]).dataset.section;
   const dock = $(".category-tabs");
   for (const tab of dock.querySelectorAll("[data-category]")) {
-    const selected = tab.dataset.category === current;
+    const selected = tab.dataset.category === state.tab;
     if (selected && tab.getAttribute("aria-current") !== "true") {
       // On narrow screens the dock scrolls sideways: keep the lit tab in view.
       dock.scrollTo({ left: tab.offsetLeft - (dock.clientWidth - tab.offsetWidth) / 2 });
@@ -396,22 +530,18 @@ function highlightTab() {
   }
 }
 
+function selectTab(name) {
+  state.tab = name;
+  render();
+  // If the dock is stuck to the top, go back to where this group starts.
+  const start = $('[data-view="gacha"] .hero').getBoundingClientRect().bottom + scrollY;
+  if (scrollY > start) scrollTo({ top: start });
+}
+
 function setupCategoryTabs() {
   for (const tab of document.querySelectorAll("[data-category]")) {
-    tab.addEventListener("click", () => {
-      const group = $(`[data-section="${tab.dataset.category}"]`);
-      if (group.hidden) return; // nothing there matches the search
-      pickedTab = tab.dataset.category;
-      group.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
-      highlightTab();
-    });
+    tab.addEventListener("click", () => selectTab(tab.dataset.category));
   }
-  for (const type of ["wheel", "touchstart", "keydown", "mousedown"]) {
-    addEventListener(type, (e) => {
-      if (!e.target.closest?.(".dock")) pickedTab = null;
-    }, { passive: true });
-  }
-  addEventListener("scroll", highlightTab, { passive: true });
   highlightTab();
 }
 
@@ -428,8 +558,9 @@ function scheduleSlide() {
 
 function showSlide(index) {
   const count = spot.banners.length;
-  if (!count) return;
+  if (!count) return tintBackdrop(null);
   spot.index = (index + count) % count;
+  tintBackdrop(spot.banners[spot.index]);
   document.querySelectorAll(".slide").forEach((slide, i) => slide.classList.toggle("current", i === spot.index));
   document.querySelectorAll(".dot").forEach((dot, i) => dot.setAttribute("aria-current", i === spot.index));
   scheduleSlide();
@@ -439,29 +570,20 @@ function makeSlide(banner) {
   const live = banner.section === "active";
   const slide = el("button", "slide");
   slide.type = "button";
-  const art = makeArt(artFor(banner));
-  if (art) {
-    slide.classList.add("has-art");
-    slide.append(art);
-  }
-  const info = el("span", "slide-info");
-  const tags = el("span", "slide-tags");
-  tags.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
+  slide.append(el("span", `status-pill ${live ? "live" : "soon"}`, live ? "ACTIVE NOW" : "UPCOMING"));
+  const title = el("span", "slide-title");
+  title.append(el("span", "slide-name", banner.name));
   const rate = makeRate(banner);
-  if (rate) tags.append(rate);
-  tags.append(makeBadges(banner));
-  const headline = el("span", "slide-headline");
+  if (rate) title.append(rate);
   const clock = el("span", "clock");
-  headline.append(el("span", "slide-name", banner.name), live ? " ends in " : " starts in ", clock);
+  const when = el("span", "slide-when");
+  when.append(live ? "ends in " : "starts in ", clock);
   const timer = { banner, clock };
   spot.ticking.push(timer);
   updateTimer(timer, Date.now());
-  info.append(tags, headline);
-  if (banner.description !== banner.name) info.append(el("span", "slide-tagline", banner.description));
-  info.append(makeDates(banner));
   const go = el("span", "go", "→");
   go.setAttribute("aria-hidden", "true");
-  slide.append(info, go);
+  slide.append(title, when, go);
   slide.addEventListener("click", () => jumpTo(banner));
   return slide;
 }
@@ -510,9 +632,11 @@ function jumpTo(banner) {
   $("#search").value = "";
   $("#guaranteed-only").setAttribute("aria-pressed", false);
   state.open.add(banner.id);
-  pickedTab = sectionOf(banner, Date.now());
+  const section = sectionOf(banner, Date.now());
+  if (!section) return;
+  state.tab = section;
   render();
-  const card = $(`[data-section="${pickedTab}"] [data-id="${banner.id}"]`);
+  const card = $(`[data-section="${section}"] [data-id="${banner.id}"]`);
   if (!card) return;
   card.classList.add("highlight");
   setTimeout(() => card.classList.remove("highlight"), 2500);
@@ -566,6 +690,7 @@ async function loadGacha() {
 }
 
 setupTheme();
+setupBackdrop();
 showTab();
 setupCategoryTabs();
 setupSpotlight();
