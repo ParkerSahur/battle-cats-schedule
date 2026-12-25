@@ -34,7 +34,7 @@ Checked against the real file in December 2026: `events` (`start_on`, `end_on`, 
 
 ## Banner artwork
 
-Pictures in `images/banners/` come first. To add one, save it there and add the banner name to `BANNER_ART` in `app.js`. Other banners use `banner_image` from the wiki:
+Pictures in `images/banners/` come first. To add one, save it there and add the banner name to `BANNER_ART` in `app.js`. Use the `gacha_id` instead when the cats on the picture change every run (Ultra 4 Selection, Best of the Best). Other banners use `banner_image` from the wiki:
 
 The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{id}.png`, and reuses links already in `gacha.json`. **Not verified:** the wiki's bot check returned 403 to the cloud session that wrote this, so the naming has not been tested against the live API. If the lookup fails, `banner_image` is null and the card shows no picture.
 
