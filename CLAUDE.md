@@ -75,8 +75,6 @@ Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet
 
 `.backdrop` (fixed, behind the page) holds the glows, dot grid, stars and grain. The dial is added to each `.hero` by `makeDials()` in `app.js`. The style picked in Customize Colors is saved as `bc-backdrop` and set as `data-backdrop` on `<html>`; `style.css` decides which layers each style shows.
 
-`moveBackdrop()` in `app.js` moves the layers as you scroll (and drifts the stage pictures); Painted Cats does its own in `painted.js`. Both stay still for reduced motion.
-
 Stage backgrounds are the `STAGES` list in `app.js`, saved as `stage-<id>`. Each picture in `images/stages/` (supplied by the owner) is the original next to its mirror image, so it repeats without a seam.
 
 ## Seed Tracker
