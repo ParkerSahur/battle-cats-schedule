@@ -1,5 +1,8 @@
 "use strict";
 
+// Saves a copy of the site for use without internet. The rules are in sw.js.
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(console.error));
+
 const $ = (selector, root = document) => root.querySelector(selector);
 
 /** Create an element. Text goes in as text, never as HTML. */
@@ -204,9 +207,12 @@ function tintBackdrop(banner) {
 }
 
 /* ===== Tabs ===== */
+/** Show the page named in the address. What follows a slash, as in #stats/cat-26, is for that page itself.
+ *  Returns true if this is a different page from before. */
+let currentView = "";
 function showTab() {
   const views = [...document.querySelectorAll("[data-view]")];
-  const wanted = location.hash.slice(1);
+  const wanted = location.hash.slice(1).split("/")[0];
   const current = views.some((v) => v.dataset.view === wanted) ? wanted : views[0].dataset.view;
   for (const view of views) view.hidden = view.dataset.view !== current;
   $(".site-tabs").hidden = views.length < 2; // only worth showing with a second page
@@ -214,6 +220,9 @@ function showTab() {
     if (tab.dataset.tab === current) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
+  const changed = current !== currentView;
+  currentView = current;
+  return changed;
 }
 
 /* ===== Gacha schedule ===== */
@@ -424,7 +433,7 @@ function makeCard(banner, section, hits) {
   const inner = el("div", "card-inner");
   if (total) {
     const list = el("ul", "ubers");
-    for (const uber of banner.ubers) list.append(el("li", hits.has(uber) ? "hit" : "", uber));
+    for (const uber of banner.ubers) list.append(makeUber(uber, banner, hits.has(uber)));
     inner.append(list);
   } else {
     inner.append(el("p", "muted", "The source has no Uber list for this banner."));
@@ -446,6 +455,22 @@ function makeCard(banner, section, hits) {
   trackLink.addEventListener("click", () => trackBanner(banner.id)); // from tracker.js
   card.append(toggle, trackLink, body, track);
   return card;
+}
+
+/** One name in the Uber list. Tapping it opens the stats drawer (in cat-stats.js). */
+function makeUber(name, banner, hit) {
+  const item = el("li", hit ? "hit" : "");
+  const id = banner.pools.uber.find((catId) => state.cats[catId]?.name === name);
+  if (!id) {
+    item.textContent = name; // the source had no cat list for this banner
+    return item;
+  }
+  const open = el("button", "", name);
+  open.type = "button";
+  open.title = `${name}: quick stats`;
+  open.addEventListener("click", () => CatPages.peek(id));
+  item.append(open);
+  return item;
 }
 
 const EMPTY_TEXT = {
@@ -699,9 +724,9 @@ showTab();
 setupCategoryTabs();
 setupSpotlight();
 addEventListener("hashchange", () => {
-  showTab();
+  if (!showTab()) return; // a cat was opened or closed on the Cat Stats page: stay where we are
   scrollTo(0, 0);
-  if (state.banners.length && location.hash !== "#tracker") render(); // wishlist badges may have changed
+  if (state.banners.length && currentView === "gacha") render(); // wishlist badges may have changed
 });
 $("#search").addEventListener("input", (e) => { state.query = e.target.value; render(); });
 $("#guaranteed-only").addEventListener("click", (e) => {

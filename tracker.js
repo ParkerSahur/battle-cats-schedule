@@ -1,7 +1,8 @@
 /* The Seed Tracker page. The maths is in seed-engine.js and seed-seeker-worker.js.
  * Uses these from app.js: $, el, state, normalize, sectionOf, extraPhase, extraOn, formatMoment,
  * dateRange, makeBadges, makeRate, makeDates, reducedMotion.
- * app.js uses these from here: trackBanner, wishlistBadge. */
+ * app.js uses these from here: trackBanner, wishlistBadge.
+ * cat-stats.js uses these from here: button, makeCombo, findOnBanners. */
 "use strict";
 
 const TRACKER_KEY = "bc-tracker";
@@ -124,10 +125,14 @@ function fillBanners(select, order, chosen) {
 /**
  * A search box that suggests cats. `getIds` returns the cats to choose from and `onPick` gets the
  * cat's id (0 when the box is emptied), and whether it was chosen from the list rather than by
- * clicking away. With `keep` the picked name stays in the box.
+ * clicking away. With `keep` the picked name stays in the box. The last three say how to name, label
+ * and search a cat; Cat Stats changes them, because it has more cats than the banners do.
  */
 let comboCount = 0;
-function makeCombo(box, { label, placeholder, getIds, onPick, keep = true }) {
+function makeCombo(box, {
+  label, placeholder, getIds, onPick, keep = true,
+  nameOf = catName, badgeOf = rarityBadge, matches = (id, query) => normalize(nameOf(id)).includes(query),
+}) {
   const input = el("input");
   const list = el("ul");
   list.id = `combo-${++comboCount}`;
@@ -158,19 +163,19 @@ function makeCombo(box, { label, placeholder, getIds, onPick, keep = true }) {
   };
   const pick = (id, chosen) => {
     picked = keep ? id : 0;
-    input.value = keep && id ? catName(id) : "";
+    input.value = keep && id ? nameOf(id) : "";
     close();
     onPick(id, chosen);
   };
   const open = (showAll) => {
     const query = showAll ? "" : normalize(input.value.trim());
-    const ids = getIds().filter((id) => normalize(catName(id)).includes(query));
+    const ids = getIds().filter((id) => matches(id, query));
     list.replaceChildren(...ids.map((id) => {
       const option = el("li");
       option.id = `${list.id}-${id}`;
       option.dataset.cat = id;
       option.setAttribute("role", "option");
-      option.append(el("span", "", `${isWished(id) ? "★ " : ""}${catName(id)}`), rarityBadge(id));
+      option.append(el("span", "", `${isWished(id) ? "★ " : ""}${nameOf(id)}`), badgeOf(id));
       return option;
     }));
     if (!ids.length) list.append(el("li", "nothing", "No cat with that name here."));
@@ -206,14 +211,14 @@ function makeCombo(box, { label, placeholder, getIds, onPick, keep = true }) {
     close();
     // Accept a full name typed by hand. Anything else goes back to the last cat picked.
     const text = normalize(input.value.trim());
-    const typed = text && getIds().find((id) => normalize(catName(id)) === text);
+    const typed = text && getIds().find((id) => normalize(nameOf(id)) === text);
     if (!text && picked) pick(0);
     else if (typed && typed !== picked) pick(typed);
-    else input.value = picked ? catName(picked) : "";
+    else input.value = picked ? nameOf(picked) : "";
   });
   list.tabIndex = -1; // so that touching the list counts as staying inside the box
 
-  return { input, set: (id) => { picked = id; input.value = id ? catName(id) : ""; } };
+  return { input, set: (id) => { picked = id; input.value = id ? nameOf(id) : ""; } };
 }
 
 /* ===== Moving along the track ===== */
@@ -298,7 +303,18 @@ function makeRoll(roll, banner, { tag = "", bonus = "", impossible = false } = {
     showToast(`${bonus ? `${bonus} from ${from}` : `Rolled ${from}`}: ${roll.name}`);
     if ($("#track").getBoundingClientRect().top < 0) $("#track").scrollIntoView();
   });
-  return chip;
+  // The stats button sits on top of the cat's right edge. It is a neighbor, not inside: a button
+  // cannot hold another button, and this way it can never roll the cat.
+  const cell = el("div", "roll-cell");
+  cell.append(chip);
+  if (state.cats[roll.catId]) {
+    const info = button("cat-info", "", (e) => { e.stopPropagation(); CatPages.peek(roll.catId); });
+    info.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>';
+    info.title = `${roll.name}: quick stats`;
+    info.setAttribute("aria-label", `Stats of ${roll.name}`);
+    cell.append(info);
+  }
+  return cell;
 }
 
 function makeHalf(cell, banner, multi) {
@@ -884,6 +900,14 @@ function setupFind() {
   for (const [id, key] of [["guaranteed", "findGuaranteed"], ["simulate", "findSimulate"], ["ended", "findEnded"]]) {
     $(`#find-${id}`).addEventListener("change", (e) => { tracker[key] = e.target.checked; renderTracker(); });
   }
+}
+
+/** "Find on Banners" on a cat's stat sheet: open Find a Cat with that cat filled in. */
+function findOnBanners(catId) {
+  Object.assign(find, { catId, rarity: "" });
+  findCombo.set(catId);
+  setMode("find");
+  location.hash = "#tracker";
 }
 
 function makeFindCard(banner, hits) {

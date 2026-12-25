@@ -7,12 +7,14 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `style.css` | The site |
-| `app.js` | Theme, tabs and the Gacha Schedule. Also the helpers `tracker.js` uses |
+| `app.js` | Theme, tabs and the Gacha Schedule. Also the helpers the other pages use |
 | `tracker.js` | The Seed Tracker page: Track A / B, Find My Seed, Find a Cat, and the wishlist |
 | `painted.js` | Motion for the Painted Cats background style (layers in `images/painted/`). Decoration only |
 | `seed-engine.js` | Seed Tracker maths: `SeedEngine.generateTrack` and `SeedEngine.findCatAcrossBanners` |
 | `seed-seeker-worker.js` | Seed Finder, runs as a Web Worker. Its messages are described at the top of the file |
-| `cat-stats-engine.js` | Cat Stats maths: `CatStats.getForm` and `CatStats.compute`. How to use it is at the top of the file. No page uses it yet |
+| `cat-stats-engine.js` | Cat Stats maths: `CatStats.getForm` and `CatStats.compute`. How to use it is at the top of the file |
+| `cat-stats.js` | The Cat Stats page, stat sheet, Compare and the Quick-Peek drawer |
+| `sw.js` | Keeps a copy of the site for use offline. Registered in `app.js` |
 | `images/banners/` | Banner pictures (860 x 240), supplied by the owner |
 | `data/gacha.json` | Generated banner data. Do not edit by hand |
 | `data/cat-stats.json` | Generated raw cat stats. Do not edit by hand |
@@ -101,6 +103,21 @@ Stage backgrounds are the `STAGES` list in `app.js`, saved as `stage-<id>`. Each
 - `makeCombo()` is the cat search box used in all three places.
 - Schedule cards call `trackBanner()` and `wishlistBadge()` from `tracker.js`. The badge looks 30 rolls ahead.
 - In Find My Seed, the checkbox for the skipped Guaranteed Uber matters: that Uber moves the seed on by one.
+
+## Cat Stats
+
+- Addresses: `#stats`, `#stats/cat-26`, `#stats/compare-26-544`. IDs are the site's (from 1), so battlecatsinfo's 543 is 544 here. `showTab()` reads the part before the slash, `route()` in `cat-stats.js` reads the rest.
+- `cat-stats.js` shares one name with the other files: `CatPages.peek(catId)` opens the drawer. `load()` is the only place that downloads `data/cat-stats.json`, once.
+- The preferred level is saved as `bc-stats-level`. Cards and sorting always use level 30.
+- Closing a sheet opened from the list goes Back, so the scroll position stays.
+- In `STATS`, `better` says whether Compare highlights the higher (1) or lower (-1) number.
+- Spirits and the nameless dummy (cat 674) are left out of the list, but a direct link to them works.
+- The stats button on a track cell is next to the cat's button, not inside it, so it can never roll the cat.
+- Chip texts such as "Freeze 40% (3.0s)" are `short` in the engine; the full sentence is `text`.
+
+## Offline
+
+`sw.js` takes site files and data from the network first and uses the saved copy only when offline, so a deploy shows up at once. Cat pictures are saved copy first. Add a new site file to `APP` in `sw.js` as well as to `netlify.toml`. There is no web app manifest yet.
 
 ## Schedule tabs
 

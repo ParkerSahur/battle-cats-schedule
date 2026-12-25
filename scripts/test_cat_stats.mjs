@@ -138,3 +138,17 @@ test("every form can be worked out, and nothing is unnamed or unknown", () => {
 
 const forms = Object.values(data.cats).reduce((sum, cat) => sum + cat.forms.length, 0);
 console.log(`cat-stats.json: ${Object.keys(data.cats).length} cats, ${forms} forms, ${(statSync(file).size / 1024).toFixed(1)} KB`);
+
+test("short labels for the ability chips", () => {
+  const short = (id, form, options) => compute(getForm(data, id, form), options).abilities.map((a) => a.short);
+  const all = new Set();
+  for (const id in data.cats) data.cats[id].forms.forEach((_, i) => {
+    const talents = maxTalents(getForm(data, id, i));
+    for (const options of [{}, { talents }]) short(id, i, options).forEach((s) => all.add(s));
+  });
+  for (const label of all) assert.doesNotMatch(label, /undefined|NaN|null/);
+  assert.ok(all.has("Lv.1 Surge 30% (400–700)"));
+  assert.ok(all.has("Critical Hit 2%"));
+  // Without treasures there is one time for every trait, not a range.
+  assert.ok(short(35, 2, { allTreasures: false }).every((s) => !/\d–\d.*s\)/.test(s)));
+});

@@ -279,6 +279,29 @@
     }
   }
 
+  /** A few words for a small chip, such as "Freeze 40% (3.0s)" or "Lv.3 Surge (400–700)". */
+  function shortAbility(id, [a, b, c, d], name, s, allTreasures) {
+    const chance = a < 100 ? ` ${a}%` : "";
+    const time = (frames) => {
+      const helped = allTreasures && s.trait & TREASURE_TRAITS;
+      const plain = (frames / FPS).toFixed(1);
+      const longer = (Math.trunc(frames * TREASURE_TIME) / FPS).toFixed(1);
+      if (!helped) return `${plain}s`;
+      return s.trait & OTHER_TRAITS ? `${plain}–${longer}s` : `${longer}s`; // depends on the trait
+    };
+    switch (id) {
+      case 1: return `${name} +${b}% (≤${a}% HP)`;
+      case 2: case 4: case 7: case 8: case 30: case 44: return `${name} ${a}%`;
+      case 9: return `${name} ${a}% (+${b}%)`;
+      case 12: case 13: return `Lv.${b} ${name}${chance}`;
+      case 14: case 15: return `Lv.${d} ${name}${chance} (${b}–${c})`;
+      case 21: return `${name} ${a}% (${time(c)})`;
+      case 22: case 23: case 32: case 33: return `${name} ${a}% (${time(b)})`;
+      case 45: return `${name}${chance} (${b === c || c === undefined ? b : `${b}–${c}`})`;
+      default: return name;
+    }
+  }
+
   // ---------- the calculator ----------
 
   /**
@@ -363,7 +386,8 @@
       traits: bitNames(s.trait, TRAITS),
       abilities: [...s.ab].map(([id, values]) => {
         const [name, text] = describeAbility(id, values, s, allTreasures);
-        return id === 43 ? { id, name, text, spiritId: values[0] } : { id, name, text };
+        const ability = { id, name, text, short: shortAbility(id, values, name, s, allTreasures) };
+        return id === 43 ? { ...ability, spiritId: values[0] } : ability;
       }),
       immunities: bitNames(s.imu, IMMUNITIES),
       resistances: [...s.resist].map(([id, percent]) => ({ name: RESISTANCES[id], percent })),
