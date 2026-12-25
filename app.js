@@ -174,6 +174,34 @@ function makeDates(banner) {
   return line;
 }
 
+/* Our own pictures: banner name -> file in images/banners. */
+const BANNER_ART = {
+  "Air Busters": "air-busters.png",
+  "Dragon Emperors": "dragon-emperors.png",
+  "Dynamites": "dynamites.png",
+  "Easter Carnival": "easter-carnival.png",
+  "Elemental Pixies": "elemental-pixies.png",
+  "Epicfest": "epicfest.png",
+  "Galaxy Gals": "galaxy-gals.png",
+  "Gals of Summer": "gals-of-summer.png", // also "Gals of Summer: Sunshine" and similar
+  "Girls & Monsters": "girls-and-monsters.png",
+  "Iron Legion": "iron-legion.png",
+  "Nekoluga Family": "nekoluga-family.png",
+  "Platinum Capsule": "platinum-capsule.png",
+  "Red Busters": "red-busters.png",
+  "Superfest": "superfest.png",
+  "The Almighties": "the-almighties.png",
+  "Uberfest": "uberfest.png",
+  "Ultra Souls": "ultra-souls.png",
+  "Wargods Vajiras": "wargods-vajiras.png",
+};
+
+/** The picture for a banner: ours if there is one, otherwise the wiki's (or null). */
+function artFor(banner) {
+  const file = BANNER_ART[banner.name] ?? BANNER_ART[banner.name.split(":")[0]];
+  return file ? `images/banners/${file}` : banner.banner_image;
+}
+
 /** The in-game banner picture, or null when there is none to show. */
 function makeArt(url) {
   if (!url || brokenImages.has(url)) return null;
@@ -225,7 +253,7 @@ function makeCard(banner, section, hits) {
   card.dataset.id = banner.id;
   const toggle = el("button", "card-toggle");
   toggle.type = "button";
-  const art = makeArt(banner.banner_image);
+  const art = makeArt(artFor(banner));
   if (art) toggle.append(art);
   const badges = makeBadges(banner);
   if (hits.size) {
@@ -406,7 +434,7 @@ function makeSlide(banner) {
   const live = banner.section === "active";
   const slide = el("button", "slide");
   slide.type = "button";
-  const art = makeArt(banner.banner_image);
+  const art = makeArt(artFor(banner));
   if (art) {
     slide.classList.add("has-art");
     slide.append(art);
