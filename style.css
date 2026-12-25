@@ -13,7 +13,7 @@
   --surface: color-mix(in srgb, var(--text) 6%, transparent);
   --surface-2: color-mix(in srgb, var(--text) 11%, transparent);
   /* Tinted glass for cards, and the accent glow around things. */
-  --glass: color-mix(in srgb, color-mix(in srgb, var(--bg-end) 84%, var(--accent)) 68%, transparent);
+  --glass: color-mix(in srgb, color-mix(in srgb, var(--bg-end) 84%, var(--accent)) 58%, transparent);
   --edge: color-mix(in srgb, var(--text) 14%, var(--accent) 12%);
   --glow: 0 14px 40px color-mix(in srgb, var(--accent) 24%, transparent);
   /* Fixed colors for the two special Uber-rate tiers. */
@@ -31,9 +31,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  background:
-    radial-gradient(800px 560px at 50% 360px, color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%) no-repeat,
-    linear-gradient(180deg, var(--bg-start) 120px, var(--bg-end) 1200px) var(--bg-end);
+  isolation: isolate; /* lets .backdrop sit behind everything, but in front of the page color */
   font: 16px/1.5 var(--sans);
 }
 .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: 16px; }
@@ -45,6 +43,67 @@ input, select { font-family: inherit; }
 .label { font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== Background =====
+   One fixed layer behind the page. Every color comes from the theme. */
+.backdrop {
+  position: fixed; z-index: -1; inset: 0 0 auto; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; contain: strict;
+  background: linear-gradient(180deg, var(--bg-start) 8%, color-mix(in oklab, var(--bg-end) 62%, var(--bg-start)) 55%, var(--bg-end));
+  /* Two neighbors of the accent color: a deeper sapphire and a violet. */
+  --sapphire: color-mix(in srgb, var(--accent) 45%, #2a3bd0);
+  --violet: color-mix(in srgb, var(--accent) 40%, #8b4be8);
+}
+@supports (color: oklch(from red l c h)) {
+  .backdrop { --sapphire: oklch(from var(--accent) .48 .17 calc(h + 15)); --violet: oklch(from var(--accent) .52 .17 calc(h + 55)); }
+}
+.backdrop > * { position: absolute; }
+
+/* Aurora: soft pools of light that drift. Only `transform` moves, so it stays smooth. */
+.orb { border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow-color) var(--strength), transparent), transparent); animation: drift-a 32s ease-in-out infinite alternate; }
+.hero-glow { --glow-color: var(--accent); --strength: 26%; top: -28vmax; left: calc(50% - 40vmax); width: 80vmax; height: 62vmax; }
+.upper { --glow-color: var(--violet); --strength: 30%; top: -18vmax; right: -28vmax; width: 68vmax; height: 68vmax; animation: drift-b 39s ease-in-out infinite alternate; }
+.lower { --glow-color: var(--sapphire); --strength: 36%; bottom: -34vmax; left: -28vmax; width: 76vmax; height: 76vmax; animation: drift-b 27s ease-in-out -9s infinite alternate-reverse; }
+@keyframes drift-a { to { transform: translate3d(5vw, 4vh, 0) scale(1.08); } }
+@keyframes drift-b { to { transform: translate3d(-6vw, -5vh, 0) scale(1.1); } }
+/* The glow behind the title cross-fades to suit the banner in the ticker. */
+.tint { position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity 1.4s ease; }
+.tint.warm { background: radial-gradient(closest-side, color-mix(in srgb, #ffae3d 30%, transparent), color-mix(in srgb, #b06bff 14%, transparent) 55%, transparent); }
+.tint.cool { background: radial-gradient(closest-side, color-mix(in srgb, #46d6ff 22%, transparent), color-mix(in srgb, #3f6bff 10%, transparent) 55%, transparent); }
+[data-tint="warm"] .tint.warm, [data-tint="cool"] .tint.cool { opacity: 1; }
+body:has([data-view="gacha"][hidden]) .tint { opacity: 0; }
+
+.dot-grid {
+  inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1.5px) 0 0 / 32px 32px;
+  mask-image: radial-gradient(120% 75% at 50% 0, #000 30%, transparent 100%);
+}
+
+.stars { inset: 0; }
+.stars i { position: absolute; top: 0; left: 0; width: 1.5px; height: 1.5px; border-radius: 50%; animation: twinkle 5s ease-in-out infinite alternate; }
+.stars i:nth-child(2) { animation-duration: 7s; animation-delay: -2s; }
+.stars i:nth-child(3) { animation-duration: 9s; animation-delay: -5s; }
+@keyframes twinkle { to { opacity: .3; } }
+.light-page .stars { display: none; } /* dark specks on a pale sky look like dirt */
+
+/* Film grain, to stop the dark gradient from banding. Drawn once, never animated. */
+.grain { inset: 0; opacity: .035; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* The clock face behind the titles. It scrolls with the page. */
+.hero { position: relative; }
+.dial { position: absolute; z-index: -1; top: 50%; left: 50%; width: min(640px, 100%); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .08; pointer-events: none; overflow: hidden; /* the turning ring must not widen the page */
+  mask-image: linear-gradient(180deg, #000 45%, transparent 82%); }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--text); stroke-width: 1; }
+.dial path[transform] { fill: var(--text); stroke: none; }
+.dial-ring { animation: turn 120s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* Paused while scrolling: see holdBackdrop() in app.js. */
+.scrolling :is(.orb, .stars i, .dial-ring) { animation-play-state: paused; }
+
+/* Background styles. Cosmos Aurora, the default, shows everything. */
+[data-backdrop="editorial"] :is(.stars, .upper, .lower) { display: none; }
+[data-backdrop="editorial"] .orb { animation: none; }
+[data-backdrop="starfield"] :is(.dot-grid, .dial) { display: none; }
+[data-backdrop="minimal"] :is(.orb, .dot-grid, .stars, .dial) { display: none; }
 
 /* Top bar: brand, page switcher, colors */
 .topbar { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-start) 70%, transparent); }
@@ -495,10 +554,13 @@ dialog::backdrop { background: rgb(0 0 0 / .25); }
 dialog label { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
 dialog input[type="color"] { width: 64px; height: 40px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 dialog h3 { margin: 10px 0 8px; font-size: .95rem; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 18px; }
+.segmented .btn { min-height: 40px; padding: 0 6px; border-color: transparent; border-radius: 14px; letter-spacing: .04em; text-transform: none; font-size: .8rem; }
 .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .presets .btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; white-space: normal; text-align: left; line-height: 1.2; }
 .swatch { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 3px solid; }
 .wide { width: 100%; }
+dialog { max-height: calc(100dvh - 90px); overflow-y: auto; }
 @media (min-width: 700px) {
   dialog { width: 340px; margin: 76px 24px auto auto; border-radius: 14px; }
 }

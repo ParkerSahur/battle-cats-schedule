@@ -70,6 +70,10 @@ The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStor
 
 Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet, `--exclusive` pink) stay the same on every page theme. Track cells are tinted dark glass with white text on every theme. A rich tint with a glow means an Uber, Legend or exclusive you roll yourself.
 
+## Background
+
+`.backdrop` (fixed, behind the page) holds the glows, dot grid, stars and grain. The dial is added to each `.hero` by `makeDials()` in `app.js`. The style picked in Customize Colors is saved as `bc-backdrop` and set as `data-backdrop` on `<html>`; `style.css` decides which layers each style shows.
+
 ## Seed Tracker
 
 - Everything in the `tracker` object is saved in `localStorage` as `bc-tracker`: seed, last cat, banner, Undo history, wishlist, saved seeds and options.

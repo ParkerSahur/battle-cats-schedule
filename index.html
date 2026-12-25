@@ -16,6 +16,16 @@
   <script src="tracker.js" defer></script>
 </head>
 <body>
+  <!-- Background layers. Decoration only; the stars are added by app.js. -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="orb hero-glow"><i class="tint warm"></i><i class="tint cool"></i></div>
+    <div class="orb upper"></div>
+    <div class="orb lower"></div>
+    <div class="dot-grid"></div>
+    <div class="stars"><i></i><i></i><i></i></div>
+    <div class="grain"></div>
+  </div>
+
   <header class="topbar">
     <div class="wrap topbar-in">
       <p class="brand">
@@ -237,6 +247,13 @@
     <label>Background Start <input type="color" data-color="bg-start"></label>
     <label>Background End <input type="color" data-color="bg-end"></label>
     <label>Accent Color <input type="color" data-color="accent"></label>
+    <h3 id="backdrop-title">Background Style</h3>
+    <div class="segmented" role="group" aria-labelledby="backdrop-title">
+      <button type="button" class="btn" data-backdrop-choice="cosmos">Cosmos Aurora</button>
+      <button type="button" class="btn" data-backdrop-choice="editorial">Editorial Dial</button>
+      <button type="button" class="btn" data-backdrop-choice="starfield">Deep Starfield</button>
+      <button type="button" class="btn" data-backdrop-choice="minimal">Minimal</button>
+    </div>
     <h3>Presets</h3>
     <div class="presets" id="presets"></div>
     <button type="button" class="btn wide" id="reset-theme">Reset to Default</button>

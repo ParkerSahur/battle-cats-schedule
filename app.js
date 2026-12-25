@@ -48,6 +48,7 @@ function applyTheme(theme) {
   }
   root.setProperty("--text", readableOn((luminance(theme["bg-start"]) + luminance(theme["bg-end"])) / 2));
   root.setProperty("--on-accent", readableOn(luminance(theme.accent)));
+  document.documentElement.classList.toggle("light-page", root.getPropertyValue("--text") === "#05070e");
   $('meta[name="theme-color"]').content = theme["bg-start"];
 }
 
@@ -81,7 +82,85 @@ function setupTheme() {
     button.addEventListener("click", () => change(colors));
     $("#presets").append(button);
   }
-  $("#reset-theme").addEventListener("click", () => change(DEFAULT_THEME));
+  $("#reset-theme").addEventListener("click", () => { change(DEFAULT_THEME); chooseBackdrop(BACKDROPS[0]); });
+}
+
+/* ===== Background ===== */
+const BACKDROP_KEY = "bc-backdrop";
+const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal"]; // the first is the default
+
+/** Which layers each style shows is decided in style.css. */
+function applyBackdrop(style) {
+  document.documentElement.dataset.backdrop = style;
+  for (const button of document.querySelectorAll("[data-backdrop-choice]")) {
+    button.setAttribute("aria-pressed", button.dataset.backdropChoice === style);
+  }
+}
+
+function chooseBackdrop(style) {
+  applyBackdrop(style);
+  try { localStorage.setItem(BACKDROP_KEY, style); } catch { /* private mode */ }
+}
+
+/** Stars are box-shadows of three tiny dots, so twinkling costs almost nothing. */
+function makeStars() {
+  let seed = 41; // the same sky on every visit
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const group of document.querySelectorAll(".stars i")) {
+    group.style.boxShadow = Array.from({ length: 18 }, () => {
+      const x = (random() * 100).toFixed(1);
+      const y = random() ** 1.7 * 80; // more of them near the top
+      const strength = Math.round((35 + random() * 60) * (1 - y / 110)); // fading downward
+      const spread = random() > 0.85 ? 0.5 : 0;
+      return `${x}vw ${y.toFixed(1)}vh 0 ${spread}px color-mix(in srgb, var(--text) ${strength}%, transparent)`;
+    }).join();
+  }
+}
+
+/** The faint clock face behind each page title. */
+function makeDials() {
+  const ring = (r, more = "") => `<circle cx="300" cy="300" r="${r}" ${more}/>`;
+  // With pathLength 360, a dash pattern is measured in degrees, which makes even ticks.
+  const ticks = (r, width, dash, gap) => ring(r, `class="ticks" pathLength="360" stroke-width="${width}" stroke-dasharray="${dash} ${gap}"`);
+  const cardinals = [0, 90, 180, 270].map((turn) => `<path transform="rotate(${turn} 300 300)" d="M300 4l5 12-5 12-5-12z"/>`).join("");
+  const svg = (className, body) => `<svg class="${className}" viewBox="0 0 600 600">${body}</svg>`;
+  const face = svg("dial-face",
+    ring(236) + ring(228) + ring(168) + ring(104, 'stroke-dasharray="2 6"') +
+    ticks(220, 10, 0.25, 5.75) + ticks(218, 16, 0.4, 29.6) +
+    '<path d="M300 64v40M300 496v40M64 300h40M496 300h40"/>');
+  const turning = svg("dial-ring", ring(286) + ring(262) + ticks(278, 8, 0.2, 1.8) + ticks(276, 14, 0.35, 9.65) + cardinals);
+  for (const hero of document.querySelectorAll(".hero")) {
+    const dial = el("div", "dial");
+    dial.setAttribute("aria-hidden", "true");
+    dial.innerHTML = face + turning; // fixed markup from above, no data in it
+    hero.append(dial);
+  }
+}
+
+function setupBackdrop() {
+  addEventListener("scroll", holdBackdrop, { passive: true });
+  makeStars();
+  makeDials();
+  let saved = null;
+  try { saved = localStorage.getItem(BACKDROP_KEY); } catch { /* private mode */ }
+  applyBackdrop(BACKDROPS.includes(saved) ? saved : BACKDROPS[0]);
+  for (const button of document.querySelectorAll("[data-backdrop-choice]")) {
+    button.addEventListener("click", () => chooseBackdrop(button.dataset.backdropChoice));
+  }
+}
+
+/** Hold the background still while scrolling. The frosted cards re-blur whatever moves behind
+ *  them, so this is what keeps scrolling smooth. */
+let scrollTimer = 0;
+function holdBackdrop() {
+  document.documentElement.classList.add("scrolling");
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => document.documentElement.classList.remove("scrolling"), 200);
+}
+
+/** Tint the glow behind the title to match the banner in the ticker: warm for Fests and 9%+. */
+function tintBackdrop(banner) {
+  document.documentElement.dataset.tint = !banner ? "" : banner.fest_type || banner.uber_rate >= 9 ? "warm" : "cool";
 }
 
 /* ===== Tabs ===== */
@@ -439,8 +518,9 @@ function scheduleSlide() {
 
 function showSlide(index) {
   const count = spot.banners.length;
-  if (!count) return;
+  if (!count) return tintBackdrop(null);
   spot.index = (index + count) % count;
+  tintBackdrop(spot.banners[spot.index]);
   document.querySelectorAll(".slide").forEach((slide, i) => slide.classList.toggle("current", i === spot.index));
   document.querySelectorAll(".dot").forEach((dot, i) => dot.setAttribute("aria-current", i === spot.index));
   scheduleSlide();
@@ -570,6 +650,7 @@ async function loadGacha() {
 }
 
 setupTheme();
+setupBackdrop();
 showTab();
 setupCategoryTabs();
 setupSpotlight();
