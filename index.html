@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Battle Cats Gacha Schedule and Seed Tracker</title>
-  <meta name="description" content="Active and upcoming Battle Cats gacha banners with live countdowns, plus a seed tracker.">
+  <title>Battle Cats Gacha Schedule, Seed Tracker and Cat Stats</title>
+  <meta name="description" content="Active and upcoming Battle Cats gacha banners with live countdowns, plus a seed tracker and the stats of every cat.">
   <meta name="theme-color" content="#040711">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234da3ff'/%3E%3Cpath d='M2 16h28' stroke='%2305070e' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%2305070e' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,500&family=Inter:wght@700&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="seed-engine.js" defer></script>
   <script src="app.js" defer></script>
   <script src="tracker.js" defer></script>
+  <script src="cat-stats-engine.js" defer></script>
+  <script src="cat-stats.js" defer></script>
   <script src="painted.js" defer></script>
 </head>
 <body>
@@ -66,6 +68,7 @@
       <nav class="site-tabs" aria-label="Main" hidden>
         <a href="#gacha" data-tab="gacha">Gacha Schedule</a>
         <a href="#tracker" data-tab="tracker">Seed Tracker</a>
+        <a href="#stats" data-tab="stats">Cat Stats</a>
       </nav>
       <button type="button" class="btn" id="open-theme" aria-label="Customize Colors">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-1 1.500-2.200-.6-1.400.2-2.800 1.800-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><circle cx="7.500" cy="11.500" r="1.200"/><circle cx="11" cy="7.500" r="1.200"/><circle cx="15.500" cy="8.500" r="1.200"/></svg>
@@ -258,11 +261,47 @@
     </section>
   </main>
 
+  <!-- Cat Stats. Everything below is filled in by cat-stats.js -->
+  <main class="wrap" data-view="stats" hidden>
+    <div class="hero">
+      <h1>Cat <em>Stats</em></h1>
+      <p>Every cat in the English game, at any level, side by side.</p>
+    </div>
+    <form class="panel unit-filters" id="unit-filters" role="search">
+      <div class="unit-search">
+        <input type="search" id="unit-search" placeholder="Cat name or ID" aria-label="Search by any form's name, or by cat ID" autocomplete="off">
+        <label class="unit-sort"><span class="label">Sort</span>
+          <select id="unit-sort"></select></label>
+        <button type="button" class="btn" id="unit-compare">Compare Two Cats</button>
+      </div>
+      <div class="pills" id="unit-rarity" role="group" aria-label="Rarity"></div>
+      <div>
+        <p class="label">Target traits</p>
+        <div class="unit-chips" id="unit-traits" role="group" aria-label="Target traits"></div>
+      </div>
+      <details>
+        <summary><span class="label">Abilities</span> <span class="count" id="unit-ability-count" hidden></span></summary>
+        <div class="unit-chips" id="unit-abilities" role="group" aria-label="Abilities"></div>
+      </details>
+    </form>
+    <div class="unit-bar">
+      <p class="muted" id="unit-status" role="status"></p>
+      <button type="button" class="btn small" id="unit-clear" hidden>Clear Filters</button>
+    </div>
+    <div class="unit-grid" id="unit-grid"></div>
+    <div class="unit-more"><button type="button" class="btn" id="unit-more" hidden>Load More</button></div>
+  </main>
+
+  <!-- The full stat sheet, Compare, and the small drawer the other two pages open -->
+  <dialog class="sheet" id="unit-sheet" aria-label="Cat stats"></dialog>
+  <dialog class="sheet drawer" id="unit-drawer" aria-label="Quick stats"></dialog>
+
   <div class="toast" id="toast" role="status" hidden></div>
 
   <footer class="wrap muted">
     <p>Banners start at 11:00 AM and end at 10:59 AM, your local time. Data from
       <a href="https://gitlab.com/godfat/battle-cats-rolls">battle-cats-rolls</a> by godfat, who also worked out the seed tracker rules.
+      Cat stats and icons from <a href="https://github.com/battlecatsinfo/battlecatsinfo.github.io">battlecatsinfo</a>.
       Unofficial fan site, not affiliated with PONOS.</p>
   </footer>
 
