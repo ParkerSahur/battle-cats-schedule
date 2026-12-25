@@ -8,7 +8,7 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 | --- | --- |
 | `index.html`, `style.css` | The site |
 | `app.js` | Theme, tabs and the Gacha Schedule. Also the helpers `tracker.js` uses |
-| `tracker.js` | The Seed Tracker page: Tracks, Find a Cat, Find My Seed |
+| `tracker.js` | The Seed Tracker page: Track A / B, Find My Seed, Find a Cat, and the wishlist |
 | `seed-engine.js` | Seed Tracker maths: `SeedEngine.generateTrack` and `SeedEngine.findCatAcrossBanners` |
 | `seed-seeker-worker.js` | Seed Finder, runs as a Web Worker. Its messages are described at the top of the file |
 | `data/gacha.json` | Generated banner data. Do not edit by hand |
@@ -65,9 +65,15 @@ Guaranteed and Step-Up often run for only part of the banner, so each has its ow
 
 The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStorage` as `bc-theme`. `app.js` works out `--text` and `--on-accent` from them so text stays readable. Other colors in `style.css` derive from these.
 
-Cat colors (`.rare`, `.super`, `.uber`, ...) are the default theme of godfat's site and stay the same on every page theme. Solid means an Uber, Legend or exclusive you roll yourself; a tint means anything else.
+Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet, `--exclusive` pink) stay the same on every page theme. Solid means an Uber, Legend or exclusive you roll yourself; a tint means anything else.
 
-The tracker saves the seed, last cat, banner and Undo history in `localStorage` as `bc-tracker`. Keep `last` with the seed: it decides whether 1A is a duplicate.
+## Seed Tracker
+
+- Everything in the `tracker` object is saved in `localStorage` as `bc-tracker`: seed, last cat, banner, Undo history, wishlist and options. Keep `last` with the seed: it decides whether 1A is a duplicate.
+- Change the seed only through `goTo()`, which also records Undo.
+- `makeCombo()` is the cat search box used in all three places.
+- Schedule cards call `trackBanner()` and `wishlistBadge()` from `tracker.js`. The badge looks 30 rolls ahead.
+- In Find My Seed, the checkbox for the skipped Guaranteed Uber matters: that Uber moves the seed on by one.
 
 ## Netlify credits
 

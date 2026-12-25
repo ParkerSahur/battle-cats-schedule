@@ -89,81 +89,113 @@
   <main class="wrap tracker" data-view="tracker" hidden>
     <div class="hero">
       <h1>Seed <em>Tracker</em></h1>
-      <p>See which cats you will roll next, on every banner.</p>
+      <p>See the cats you will roll next, on every banner.</p>
     </div>
 
-    <form class="panel setup" id="tracker-form">
-      <label class="field grow">
-        <span class="label">Banner</span>
-        <select id="tracker-banner"></select>
-      </label>
-      <label class="field">
-        <span class="label">Your seed</span>
-        <input type="text" id="tracker-seed" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567890" aria-describedby="seed-error">
-      </label>
-      <label class="field">
-        <span class="label">Rolls</span>
-        <select id="tracker-slots">
-          <option value="100">100</option>
-          <option value="200">200</option>
-          <option value="300">300</option>
-        </select>
-      </label>
-      <button type="button" class="btn" id="tracker-simulate" aria-pressed="false">Simulate Guaranteed</button>
-      <p class="error" id="seed-error" role="alert"></p>
-      <p class="muted" id="tracker-note" role="status">Loading the banners…</p>
-    </form>
-
-    <div class="modes" role="group" aria-label="Seed Tracker tools">
-      <button type="button" data-mode="tracks">Tracks</button>
-      <button type="button" data-mode="find">Find a Cat</button>
-      <button type="button" data-mode="seek">Find My Seed</button>
+    <div class="dock">
+      <nav class="category-tabs sub-tabs" aria-label="Seed Tracker tools">
+        <button type="button" data-mode="tracks">Track A / B</button>
+        <button type="button" data-mode="seek">Find My Seed</button>
+        <button type="button" data-mode="find">Find a Cat</button>
+      </nav>
     </div>
+    <p class="muted center" id="tracker-note" role="status">Loading the banners…</p>
 
-    <!-- Filled in by tracker.js -->
-    <ul class="legend-key" id="color-key" aria-label="What the colors mean"></ul>
+    <!-- Everything below is filled in by tracker.js -->
+    <section data-panel="tracks" aria-label="Track A and B">
+      <form class="panel setup" id="track-form">
+        <label class="field">
+          <span class="label">Seed</span>
+          <input type="text" id="seed" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567890" aria-describedby="seed-error">
+        </label>
+        <label class="field grow">
+          <span class="label">Banner</span>
+          <select id="track-banner"></select>
+        </label>
+        <label class="field slots">
+          <span class="label">Slots</span>
+          <select id="slots"><option>50</option><option>100</option><option>200</option></select>
+        </label>
+        <button type="button" class="btn" id="simulate" aria-pressed="false">Simulate Guaranteed</button>
+        <p class="error" id="seed-error" role="alert"></p>
+        <div class="setup-foot">
+          <p class="muted" id="banner-note"></p>
+          <p class="last-cat"><span class="label">Last rolled</span> <span id="last-cat"></span>
+            <button type="button" class="btn small" id="last-reset">Reset</button></p>
+          <button type="button" class="btn small" id="undo">↶ Undo</button>
+        </div>
+      </form>
 
-    <section data-panel="tracks" aria-label="Tracks">
-      <div class="track-bar">
-        <p id="track-status" role="status"></p>
-        <button type="button" class="btn" id="track-undo">Undo</button>
-      </div>
+      <details class="panel wishlist">
+        <summary><span class="label">★ Wishlist</span> <span class="count" id="wish-count"></span></summary>
+        <p class="muted">Pin Ubers to make them glow in the tracks and show up on the Gacha Schedule.</p>
+        <div class="combo" id="wish-combo"></div>
+        <div class="chips" id="wish-list"></div>
+      </details>
+
+      <div class="wish-strip" id="wish-hits" hidden></div>
+      <ul class="color-key" id="color-key" aria-label="What the colors mean"></ul>
       <div class="track" id="track"></div>
     </section>
 
-    <section data-panel="find" aria-label="Find a Cat" hidden>
-      <div class="filters">
-        <input type="search" id="cat-search" placeholder="Cat name" aria-label="Search for a cat by name" autocomplete="off">
-      </div>
-      <p class="muted center" id="cat-hint"></p>
-      <div class="chips center" id="cat-options"></div>
-      <div class="results" id="cat-results" aria-live="polite"></div>
+    <section data-panel="seek" aria-label="Find My Seed" hidden>
+      <form class="panel seek-form" id="seek-form">
+        <label class="field">
+          <span class="label">Banner you rolled on</span>
+          <select id="seek-banner"></select>
+        </label>
+        <p class="muted">Enter 7 to 10 cats in the exact order you rolled them. If you did a Guaranteed 11-draw, skip the 11th Guaranteed Uber and only enter the first 10 cats.</p>
+        <ol class="rolls" id="seek-rolls"></ol>
+        <label class="check"><input type="checkbox" id="seek-bonus"> I then got the Guaranteed Uber I left out</label>
+        <p class="error" id="seek-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="seek-start">Find My Seed</button>
+          <button type="button" class="btn" id="seek-cancel" hidden>Cancel</button>
+          <button type="button" class="btn" id="seek-clear">Clear All</button>
+        </div>
+        <div id="seek-progress" hidden>
+          <div class="meter" role="progressbar" aria-label="Search progress" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+          <p class="meter-text"><span id="seek-percent"></span><span id="seek-time"></span></p>
+        </div>
+        <p class="muted">On a slow phone? You can also use <a href="https://bc-seek.godfat.org" target="_blank" rel="noopener">Godfat's server queue</a>.</p>
+      </form>
+      <div class="results" id="seek-results" aria-live="polite"></div>
     </section>
 
-    <section data-panel="seek" aria-label="Find My Seed" hidden>
-      <div class="panel">
-        <h2>Your rolls, oldest first</h2>
-        <p class="muted">Pick the banner you rolled on above. Then tap your last 7 to 10 cats below, in the order you got them. Leave out the Uber from a Guaranteed or Step-Up draw. More cats means fewer false matches.</p>
-        <ol class="rolls" id="seek-rolls"></ol>
-        <label class="check"><input type="checkbox" id="seek-bonus"> Right after these, I also got a guaranteed Uber from the same multi-draw</label>
-        <div class="actions">
-          <button type="button" class="btn primary" id="seek-start">Find My Seed</button>
-          <button type="button" class="btn" id="seek-back">Remove Last</button>
-          <button type="button" class="btn" id="seek-clear">Clear</button>
+    <section data-panel="find" aria-label="Find a Cat" hidden>
+      <div class="panel find-form">
+        <div class="pills" id="find-rarity" role="group" aria-label="Rarity">
+          <button type="button" data-rarity="">All</button>
+          <button type="button" data-rarity="legend">Legend</button>
+          <button type="button" data-rarity="uber">Uber</button>
+          <button type="button" data-rarity="super">Super</button>
+          <button type="button" data-rarity="rare">Rare</button>
         </div>
-        <progress id="seek-progress" max="1" value="0" aria-label="Search progress" hidden></progress>
-        <div id="seek-result" role="status"></div>
+        <div class="setup">
+          <div class="field grow">
+            <span class="label">Cat</span>
+            <div class="combo" id="find-combo"></div>
+          </div>
+          <label class="field slots">
+            <span class="label">Scan depth</span>
+            <select id="find-depth"><option>100</option><option>200</option><option>300</option></select>
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="find-guaranteed"> Include Guaranteed 11-Draws</label>
+          <label class="check"><input type="checkbox" id="find-simulate"> Simulate Guaranteed on All Banners</label>
+          <label class="check"><input type="checkbox" id="find-ended"> Include Recently Ended</label>
+        </div>
       </div>
-      <div class="filters">
-        <input type="search" id="seek-search" placeholder="Filter cats" aria-label="Filter the cats on this banner" autocomplete="off">
-      </div>
-      <div id="seek-pool"></div>
+      <div id="find-results" aria-live="polite"></div>
     </section>
   </main>
 
+  <div class="toast" id="toast" role="status" hidden></div>
+
   <footer class="wrap muted">
     <p>Banners start at 11:00 AM and end at 10:59 AM, your local time. Data from
-      <a href="https://gitlab.com/godfat/battle-cats-rolls">battle-cats-rolls</a> by godfat, who also worked out the seed tracker rules and its colors.
+      <a href="https://gitlab.com/godfat/battle-cats-rolls">battle-cats-rolls</a> by godfat, who also worked out the seed tracker rules.
       Unofficial fan site, not affiliated with PONOS.</p>
   </footer>
 

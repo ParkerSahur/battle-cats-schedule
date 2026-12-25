@@ -236,6 +236,8 @@ function makeCard(banner, section, hits) {
   head.append(el("span", "card-name", banner.name));
   const rate = makeRate(banner);
   if (rate) head.append(rate);
+  const wish = wishlistBadge(banner); // from tracker.js
+  if (wish) badges.append(wish);
   head.append(badges);
   toggle.append(head, makeDates(banner));
   if (banner.description !== banner.name) toggle.append(el("span", "tagline", banner.description));
@@ -283,7 +285,11 @@ function makeCard(banner, section, hits) {
   toggle.setAttribute("aria-controls", body.id);
   toggle.addEventListener("click", () => setOpen(!card.classList.contains("open")));
   setOpen(state.open.has(banner.id));
-  card.append(toggle, body, track);
+  const trackLink = el("a", "track-link", "Track this banner →");
+  trackLink.href = "#tracker";
+  trackLink.setAttribute("aria-label", `Track ${banner.name} in the Seed Tracker`);
+  trackLink.addEventListener("click", () => trackBanner(banner.id)); // from tracker.js
+  card.append(toggle, trackLink, body, track);
   return card;
 }
 
@@ -521,7 +527,7 @@ async function loadGacha() {
     setInterval(tick, 250); // more often than once a second, so no second is skipped
   } catch (error) {
     console.error(error);
-    for (const s of document.querySelectorAll("[data-section], .dock")) s.hidden = true;
+    for (const s of document.querySelectorAll("[data-section], [data-panel], .dock")) s.hidden = true;
     for (const s of ["#status", "#tracker-note"]) $(s).textContent = "The banners could not be loaded. Check your connection and refresh the page.";
   }
 }
@@ -530,11 +536,15 @@ setupTheme();
 showTab();
 setupCategoryTabs();
 setupSpotlight();
-addEventListener("hashchange", showTab);
+addEventListener("hashchange", () => {
+  showTab();
+  scrollTo(0, 0);
+  if (state.banners.length && location.hash !== "#tracker") render(); // wishlist badges may have changed
+});
 $("#search").addEventListener("input", (e) => { state.query = e.target.value; render(); });
 $("#guaranteed-only").addEventListener("click", (e) => {
   state.guaranteedOnly = !state.guaranteedOnly;
   e.currentTarget.setAttribute("aria-pressed", state.guaranteedOnly);
   render();
 });
-loadGacha();
+addEventListener("DOMContentLoaded", loadGacha); // by then tracker.js is ready too
