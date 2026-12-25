@@ -9,6 +9,7 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 | `index.html`, `style.css` | The site |
 | `app.js` | Theme, tabs and the Gacha Schedule. Also the helpers `tracker.js` uses |
 | `tracker.js` | The Seed Tracker page: Track A / B, Find My Seed, Find a Cat, and the wishlist |
+| `painted.js` | Motion for the Painted Cats background style (layers in `images/painted/`). Decoration only |
 | `seed-engine.js` | Seed Tracker maths: `SeedEngine.generateTrack` and `SeedEngine.findCatAcrossBanners` |
 | `seed-seeker-worker.js` | Seed Finder, runs as a Web Worker. Its messages are described at the top of the file |
 | `images/banners/` | Banner pictures (860 x 240), supplied by the owner |

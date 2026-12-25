@@ -14,6 +14,7 @@
   <script src="seed-engine.js" defer></script>
   <script src="app.js" defer></script>
   <script src="tracker.js" defer></script>
+  <script src="painted.js" defer></script>
 </head>
 <body>
   <!-- Background layers. Decoration only; the stars are added by app.js. -->
@@ -23,6 +24,31 @@
     <div class="orb lower"></div>
     <div class="dot-grid"></div>
     <div class="stars"><i></i><i></i><i></i></div>
+    <!-- The "Painted Cats" style, moved by painted.js -->
+    <div class="painted">
+      <div class="layer" data-depth="6"><i class="art-sky"></i></div>
+      <div class="halo"></div>
+      <div class="layer clouds" data-depth="14"><i class="art-clouds"></i></div>
+      <div class="rays"></div>
+      <div class="head" data-depth="24">
+        <svg viewBox="0 0 1200 900">
+          <defs>
+            <radialGradient id="iris" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--copper)"/></radialGradient>
+            <path id="eye" d="M372 276C424 288 508 316 540 362C520 402 440 414 400 382C372 358 364 312 372 276Z"/>
+            <clipPath id="eye-clip"><use href="#eye"/></clipPath>
+          </defs>
+          <g class="lids"><use href="#eye" class="iris"/><g clip-path="url(#eye-clip)"><ellipse class="pupil" cx="450" cy="345" rx="14" ry="42"/></g></g>
+          <g transform="matrix(-1 0 0 1 1200 0)"><g class="lids"><use href="#eye" class="iris"/><g clip-path="url(#eye-clip)"><ellipse class="pupil" data-flip cx="450" cy="345" rx="14" ry="42"/></g></g></g>
+        </svg>
+      </div>
+      <div class="layer" data-depth="34"><i class="art-far"></i></div>
+      <div class="layer" data-depth="56"><i class="art-near"></i></div>
+      <div class="tint-wash"></div>
+      <div class="edges"></div>
+      <div class="shade"></div>
+      <div class="veil"></div>
+      <canvas></canvas>
+    </div>
     <div class="grain"></div>
   </div>
 
@@ -253,6 +279,7 @@
       <button type="button" class="btn" data-backdrop-choice="editorial">Editorial Dial</button>
       <button type="button" class="btn" data-backdrop-choice="starfield">Deep Starfield</button>
       <button type="button" class="btn" data-backdrop-choice="minimal">Minimal</button>
+      <button type="button" class="btn" data-backdrop-choice="painted">Painted Cats</button>
     </div>
     <h3>Presets</h3>
     <div class="presets" id="presets"></div>

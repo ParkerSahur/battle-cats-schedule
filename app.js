@@ -14,6 +14,7 @@ function el(tag, className, text) {
 const THEME_KEY = "bc-theme";
 const PRESETS = {
   "Default Black-Blue": { "bg-start": "#040711", "bg-end": "#0c2454", accent: "#4da3ff" },
+  "Midnight Gold": { "bg-start": "#050b16", "bg-end": "#0f2340", accent: "#e3b04b" },
   "Midnight Purple": { "bg-start": "#08040f", "bg-end": "#2b1458", accent: "#c094ff" },
   "Deep Forest": { "bg-start": "#020a07", "bg-end": "#0b3b2a", accent: "#45e6a5" },
   "Ember": { "bg-start": "#0e0503", "bg-end": "#4a1a0c", accent: "#ff9552" },
@@ -87,7 +88,7 @@ function setupTheme() {
 
 /* ===== Background ===== */
 const BACKDROP_KEY = "bc-backdrop";
-const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal"]; // the first is the default
+const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal", "painted"]; // the first is the default
 
 /** Which layers each style shows is decided in style.css. */
 function applyBackdrop(style) {
