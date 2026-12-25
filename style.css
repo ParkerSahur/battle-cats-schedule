@@ -163,6 +163,10 @@ body:has([data-view="gacha"][hidden]) .tint { opacity: 0; }
 [data-backdrop="stage"] footer { margin-bottom: 16px; }
 [data-backdrop="stage"] footer p { padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--bg-start) 74%, transparent); }
 
+/* Moving down with the scroll. The painted sky and clouds stay put, so no gap or edge shows above them. */
+.backdrop :is(.orb, .stars, .dot-grid, .stage i), .painted :is(.layer:not([data-depth="6"], .clouds), .head, .halo, .rays) { translate: 0 var(--drop, 0); }
+.backdrop .dot-grid { top: -220px; }
+
 /* Top bar: brand, page switcher, colors */
 .topbar { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-start) 70%, transparent); }
 .topbar-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px 14px; padding-block: 8px; }

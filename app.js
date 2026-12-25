@@ -170,6 +170,9 @@ function makeStagePicker() {
 function setupBackdrop() {
   makeStagePicker(); // first, so its buttons are wired up and marked below
   addEventListener("scroll", holdBackdrop, { passive: true });
+  addEventListener("scroll", dropBackdrop, { passive: true });
+  reducedMotion.addEventListener("change", dropBackdrop);
+  dropBackdrop();
   makeStars();
   makeDials();
   let saved = null;
@@ -187,6 +190,12 @@ function holdBackdrop() {
   document.documentElement.classList.add("scrolling");
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => document.documentElement.classList.remove("scrolling"), 200);
+}
+
+/** The background moves down a little as you scroll down (--drop, used in style.css). */
+function dropBackdrop() {
+  const drop = reducedMotion.matches ? 0 : Math.min(scrollY * 0.25, 220);
+  $(".backdrop").style.setProperty("--drop", `${Math.round(drop)}px`);
 }
 
 /** Tint the glow behind the title to match the banner in the ticker: warm for Fests and 9%+. */
