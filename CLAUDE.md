@@ -90,7 +90,7 @@ Stage backgrounds are the `STAGES` list in `app.js`, saved as `stage-<id>`. Each
 
 ## Schedule tabs
 
-`state.tab` is `all` or one group. It starts on Ongoing and is not saved.
+`state.tab` is `all` or one group. It starts on All and is not saved.
 
 ## Netlify credits
 
