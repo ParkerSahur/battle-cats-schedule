@@ -276,26 +276,39 @@ def best_capsules(items):
     return others + list(best.values())
 
 
+def extra_days(group, kind):
+    """When Guaranteed or Step-Up starts and ends for entries of one banner, as (start, end).
+
+    `kind` is "guaranteed" or "step_up". It ends when a later entry begins without it,
+    or else with the banner. (None, None) if no entry has it.
+    """
+    starts = [b["start_date"] for b in group if b[kind]]
+    if not starts:
+        return None, None
+    without = [b["start_date"] for b in group if not b[kind] and b["start_date"] > max(starts)]
+    return min(starts), min(without, default=group[0]["end_date"])
+
+
 def merge_same_ending(banners):
     """Show a banner once when several entries for it end at the same time.
 
     The entry with the most Ubers (then the highest gacha ID) wins. It takes the
     earliest start date of the group, and keeps Guaranteed / Step-Up if any had it,
-    with the first day that was true (often later than the banner's own start).
+    with the days that was true (often shorter than the banner's own run).
     Entries that end on different dates stay separate.
     """
     groups = {}
     for banner in banners:
         groups.setdefault((banner["name"].strip().casefold(), banner["end_date"]), []).append(banner)
     rank = lambda b: (len(b["ubers"]), b["gacha_id"], b["start_date"])
-    first = lambda group, field: min((b[field] for b in group if b[field]), default=None)
-    return [{**max(group, key=rank),
-             "start_date": first(group, "start_date"),
-             "guaranteed": any(b["guaranteed"] for b in group),
-             "guaranteed_start": first(group, "guaranteed_start"),
-             "step_up": any(b["step_up"] for b in group),
-             "step_up_start": first(group, "step_up_start")}
-            for group in groups.values()]
+    merged = []
+    for group in groups.values():
+        banner = {**max(group, key=rank), "start_date": min(b["start_date"] for b in group)}
+        for kind in ("guaranteed", "step_up"):
+            banner[kind] = any(b[kind] for b in group)
+            banner[f"{kind}_start"], banner[f"{kind}_end"] = extra_days(group, kind)
+        merged.append(banner)
+    return merged
 
 
 def build(data, today):
@@ -340,8 +353,10 @@ def build(data, today):
             "end_date": end.isoformat(),
             "guaranteed": bool(event.get("guaranteed")),
             "guaranteed_start": start.isoformat() if event.get("guaranteed") else None,
+            "guaranteed_end": end.isoformat() if event.get("guaranteed") else None,
             "step_up": bool(event.get("step_up")),
             "step_up_start": start.isoformat() if event.get("step_up") else None,
+            "step_up_end": end.isoformat() if event.get("step_up") else None,
             "fest_type": fest,
             # Source rates are out of 10000; stored as a percentage.
             "uber_rate": round(rate / 100, 2) if isinstance(rate, (int, float)) else None,

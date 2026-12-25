@@ -1,5 +1,6 @@
 /* The Seed Tracker page. The maths is in seed-engine.js and seed-seeker-worker.js.
- * Loaded after app.js, and uses its helpers: $, el, state, normalize, sectionOf, extraOn, dateRange. */
+ * Loaded after app.js, and uses its helpers: $, el, state, normalize, sectionOf, extraOn,
+ * extraPhase, formatMoment, dateRange. */
 "use strict";
 
 const TRACKER_KEY = "bc-tracker";
@@ -392,9 +393,14 @@ function renderBannerOptions() {
 function bannerNote(banner) {
   const now = Date.now();
   for (const [kind, name] of [["guaranteed", "Guaranteed 11-draw"], ["step_up", "Step-Up"]]) {
-    if (!banner[kind]) continue;
-    return extraOn(banner, kind, now) ? `${name} is ${now < banner.start ? "on from day one" : "on now"}.`
-      : `${name} starts ${formatMoment(banner[`${kind}_from`])}.`;
+    const phase = extraPhase(banner, kind, now);
+    const until = banner[`${kind}_until`];
+    if (phase === "later") return `${name} starts ${formatMoment(banner[`${kind}_from`])}.`;
+    if (phase === "over") return `${name} ended ${formatMoment(until)}.`;
+    if (phase === "on") {
+      const when = now < banner.start ? "is on from day one" : now < banner.end ? "is on now" : "was on";
+      return `${name} ${when}${until < banner.end ? `, until ${formatMoment(until)}` : ""}.`;
+    }
   }
   if (banner.permanent) return "";
   return `No Guaranteed draw on this banner.${tracker.simulate ? " Showing what it would give if there were one." : ""}`;

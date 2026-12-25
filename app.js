@@ -118,13 +118,20 @@ function sectionOf(banner, now) {
   return banner.permanent ? "permanent" : "active";
 }
 
-/** Is Guaranteed or Step-Up on? It often starts days after the banner does.
- *  `kind` is "guaranteed" or "step_up". For an upcoming banner this means on its first day. */
-const extraOn = (banner, kind, now) => banner[kind] && Math.max(now, banner.start) >= banner[`${kind}_from`];
+/** Is Guaranteed or Step-Up "later", "on" or "over"? Null if the banner never has it.
+ *  It can run for only part of the banner. `kind` is "guaranteed" or "step_up".
+ *  An upcoming banner is judged by its first moment, and an ended one by its last. */
+function extraPhase(banner, kind, now) {
+  if (!banner[kind]) return null;
+  const time = Math.min(Math.max(now, banner.start), banner.end - 1);
+  if (time < banner[`${kind}_from`]) return "later";
+  return time < banner[`${kind}_until`] ? "on" : "over";
+}
+const extraOn = (banner, kind, now) => extraPhase(banner, kind, now) === "on";
 
 /** Changes whenever the page needs to redraw a banner. */
 const phaseOf = (banner, now) =>
-  [sectionOf(banner, now), extraOn(banner, "guaranteed", now), extraOn(banner, "step_up", now)].join();
+  [sectionOf(banner, now), extraPhase(banner, "guaranteed", now), extraPhase(banner, "step_up", now)].join();
 
 function duration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -201,10 +208,11 @@ function makeRate(banner) {
 function makeBadges(banner) {
   const badges = el("span", "badges");
   const extra = (kind, className, on, later) => {
-    if (!banner[kind]) return;
-    badges.append(extraOn(banner, kind, Date.now())
-      ? el("span", `badge ${className}`, on)
-      : el("span", `badge ${className} later`, `${later} from ${formatDay(banner[`${kind}_from`])}`));
+    const phase = extraPhase(banner, kind, Date.now());
+    const until = banner[`${kind}_until`];
+    if (phase === "later") badges.append(el("span", `badge ${className} later`, `${later} from ${formatDay(banner[`${kind}_from`])}`));
+    if (phase === "on") badges.append(el("span", `badge ${className}`, until < banner.end ? `${later} until ${formatDay(until)}` : on));
+    if (phase === "over") badges.append(el("span", "badge over", `${later} ended`));
   };
   extra("guaranteed", "guaranteed", "Guaranteed Uber", "Guaranteed");
   extra("step_up", "step-up", "Step-Up", "Step-Up");
@@ -297,7 +305,7 @@ function render() {
     const section = sectionOf(banner, now);
     banner.section = section;
     banner.phase = phaseOf(banner, now);
-    if (!section || (state.guaranteedOnly && !banner.guaranteed)) continue;
+    if (!section || (state.guaranteedOnly && !["later", "on"].includes(extraPhase(banner, "guaranteed", now)))) continue;
     const hits = new Set(query ? banner.ubers.filter((u) => normalize(u).includes(query)) : []);
     if (query && !hits.size && !normalize(banner.name).includes(query) && !normalize(banner.description).includes(query)) continue;
     groups[section].push({ banner, hits });
@@ -495,7 +503,9 @@ async function loadGacha() {
       start: rotationTime(b.start_date),
       end: rotationTime(b.end_date, true),
       guaranteed_from: rotationTime(b.guaranteed_start ?? b.start_date),
+      guaranteed_until: rotationTime(b.guaranteed_end ?? b.end_date, true),
       step_up_from: rotationTime(b.step_up_start ?? b.start_date),
+      step_up_until: rotationTime(b.step_up_end ?? b.end_date, true),
     });
     state.cats = data.cats;
     state.banners = [...data.banners.map(prepare(false)), ...data.permanent.map(prepare(true))];

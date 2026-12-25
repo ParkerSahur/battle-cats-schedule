@@ -169,6 +169,7 @@ button { font-family: inherit; }
 .badge.guaranteed { background: #ffd23f; }
 .badge.step-up { background: #4fe0b0; }
 .badge.later { color: var(--text); background: none; box-shadow: inset 0 0 0 1.5px #ffd23f; }
+.badge.over { color: var(--muted); background: var(--surface-2); }
 .badge.uberfest { background: #ff8a5c; }
 .badge.epicfest { background: #c9a2ff; }
 .badge.superfest { background: #ff9ad0; }

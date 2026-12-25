@@ -39,7 +39,7 @@ The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{i
 
 Banners with the same name and end date become one card: the entry with the most Ubers, with the earliest start date. Different end dates stay separate.
 
-`guaranteed_start` and `step_up_start` keep the first day each was true, often later than `start_date`. `extraOn()` in `app.js` checks them. Known gaps: `rates` and `pools` come from one entry of the group, and a Guaranteed period that stops before the banner ends is still shown until the end (24 past cases).
+Guaranteed and Step-Up often run for only part of the banner, so each has its own start and end. It ends when a later entry of the group begins without it. `extraPhase()` in `app.js` checks them. Known gap: `rates` and `pools` come from one entry of the group.
 
 ## data/gacha.json
 
@@ -53,7 +53,7 @@ Banners with the same name and end date become one card: the entry with the most
 | `description` | The in-game tagline, shown under the title |
 | `start_date`, `end_date` | `YYYY-MM-DD`, in the visitor's local time. Banners start at 11:00 AM and end at 10:59 AM |
 | `guaranteed`, `step_up` | Booleans |
-| `guaranteed_start`, `step_up_start` | First day it is on, or null |
+| `guaranteed_start`, `guaranteed_end`, `step_up_start`, `step_up_end` | When it is on, or null. Same 11:00 AM and 10:59 AM rule |
 | `fest_type` | `"uberfest"`, `"epicfest"`, `"superfest"` or null |
 | `uber_rate` | Percent, such as `5.0`, or null |
 | `ubers` | Uber names in the pool |

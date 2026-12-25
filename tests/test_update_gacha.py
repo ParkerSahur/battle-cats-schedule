@@ -53,6 +53,14 @@ class MergeTests(unittest.TestCase):
                          ("2030-01-10", "2030-01-14", "2030-01-16"))
         banner, = build({"plain": event(1)}, self.pools)
         self.assertEqual((banner["guaranteed_start"], banner["step_up_start"]), (None, None))
+        self.assertEqual((banner["guaranteed_end"], banner["step_up_end"]), (None, None))
+
+    def test_guaranteed_ends_when_a_later_entry_drops_it(self):
+        early = {"plain": event(1), "g": event(1, start=12, guaranteed=True), "g2": event(1, start=13, guaranteed=True)}
+        banner, = build(early, self.pools)
+        self.assertEqual((banner["guaranteed_start"], banner["guaranteed_end"]), ("2030-01-12", "2030-01-20"))
+        banner, = build({**early, "off": event(1, start=15), "off2": event(1, start=17)}, self.pools)
+        self.assertEqual((banner["guaranteed_start"], banner["guaranteed_end"]), ("2030-01-12", "2030-01-15"))
 
     def test_different_end_dates_stay_separate(self):
         events = {"first half": event(1, end_on=dt.date(2030, 1, 15)), "second half": event(1, guaranteed=True)}
