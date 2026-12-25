@@ -3,4 +3,4 @@
   # Exit 0 = skip the deploy (free), anything else = deploy (15 credits).
   # Deploy only when a file the site uses has changed. The first check matters:
   # with no earlier build both refs are equal, and the diff alone would skip it.
-  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html style.css app.js data/ netlify.toml'
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html style.css app.js seed-engine.js seed-seeker-worker.js data/ netlify.toml'
