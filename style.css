@@ -19,8 +19,9 @@
   /* Fixed colors for the two special Uber-rate tiers. */
   --gold: linear-gradient(90deg, #ffe38a, #ffa51f);
   --platinum: linear-gradient(90deg, #f4f7ff, #b8ecff, #cbb6ff, #ffd3ea);
-  --serif: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
-  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Titles, and everything else. The same font now, but they can be changed apart. */
+  --title: "Be Vietnam Pro", system-ui, sans-serif;
+  --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -221,9 +222,9 @@ body:has([data-view="gacha"][hidden]) .tint { opacity: 0; }
 
 /* Hero */
 .hero { padding: 24px 0 10px; text-align: center; }
-h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--serif); font-weight: 400; }
-.hero h1 { font-size: clamp(2.8rem, 7vw, 4.2rem); line-height: 1.02; letter-spacing: -.01em; }
-.hero h1 em { font-style: italic; color: color-mix(in srgb, var(--accent) 55%, var(--text)); }
+h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--title); font-weight: 600; }
+.hero h1 { font-size: clamp(2.15rem, 6vw, 3.3rem); line-height: 1.12; letter-spacing: -.03em; }
+.hero h1 em { font-style: italic; font-weight: 500; color: color-mix(in srgb, var(--accent) 55%, var(--text)); }
 .hero p { max-width: 36rem; margin: 6px auto 0; font-weight: 300; font-size: .95rem; color: var(--muted); }
 
 /* Countdown ticker. All slides share one grid cell, so the size never jumps. */
@@ -238,7 +239,7 @@ h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--serif); font-
 .slide.current { visibility: visible; opacity: 1; }
 .slide:hover { border-color: var(--accent); }
 .slide-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
-.slide-name { font-size: 1.5rem; line-height: 1.15; }
+.slide-name { font-size: 1.2rem; line-height: 1.15; }
 .slide-when { color: var(--muted); white-space: nowrap; }
 .slide-when .clock { color: var(--text); font-weight: 700; }
 .go { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; background: var(--text); color: var(--bg-start); transition: transform .2s; }
@@ -268,6 +269,7 @@ h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--serif); font-
 @media (max-width: 700px) {
   .toolbar { justify-content: center; text-align: center; }
   .filters { flex-basis: 100%; }
+  .filters .btn { padding: 0 14px; letter-spacing: .06em; } /* leaves room for the search box's hint */
 }
 .tab-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 16px 0; }
 
@@ -280,7 +282,7 @@ h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--serif); font-
 .group[data-section="ended"] { --mark: var(--muted); }
 .group[data-section="permanent"] { --mark: var(--platinum); }
 /* Section title: colored bar, large text, then a line across the page */
-.group h2 { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.1; }
+.group h2 { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-size: clamp(1.45rem, 3.2vw, 1.85rem); line-height: 1.1; }
 .group h2::before { content: ""; flex: none; width: 5px; height: 1em; border-radius: 99px; background: var(--mark); }
 .group h2::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--text) 22%, transparent); }
 
@@ -302,7 +304,7 @@ h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--serif); font-
 .art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .art.broken { display: none; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.card-name { margin-right: 4px; font-size: 1.75rem; line-height: 1.1; overflow-wrap: anywhere; }
+.card-name { margin-right: 4px; font-size: 1.35rem; line-height: 1.2; overflow-wrap: anywhere; }
 .dates { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: .92rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dates > span { white-space: nowrap; }
 .dates .to { margin-right: 4px; color: var(--accent); }
@@ -378,8 +380,8 @@ h1, h2, h3.card-name, .card-name, .slide-name { font-family: var(--serif); font-
 .exclusive { --cat: var(--exclusive); }
 .none { --cat: transparent; }
 
-.tracker h2 { font-size: 1.8rem; line-height: 1.15; }
-.tracker h3 { font-size: 1.5rem; line-height: 1.15; }
+.tracker h2 { font-size: 1.45rem; line-height: 1.15; }
+.tracker h3 { font-size: 1.2rem; line-height: 1.15; }
 .tracker section { margin-top: 10px; }
 .center { text-align: center; }
 #tracker-note:empty, .error:empty, #banner-note:empty { display: none; }
@@ -645,7 +647,7 @@ button.cat:hover:not(:disabled) { filter: brightness(1.2); }
   content-visibility: auto; contain-intrinsic-size: auto 150px; transition: transform .2s, border-color .2s;
 }
 .unit-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-.unit-card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.12; overflow-wrap: anywhere; }
+.unit-card h3 { font-family: var(--title); font-weight: 600; font-size: 1.02rem; line-height: 1.25; overflow-wrap: anywhere; }
 .unit-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 7px; }
 .trait-dots { display: flex; gap: 4px; }
 .trait-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--trait); box-shadow: 0 0 0 1px rgb(0 0 0 / .35); }
@@ -655,7 +657,7 @@ button.cat:hover:not(:disabled) { filter: brightness(1.2); }
 .unit-icon { display: grid; flex: none; place-items: center; width: 74px; aspect-ratio: 104 / 79; overflow: hidden; border-radius: 10px; }
 .unit-icon.large { width: 104px; }
 .unit-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.unit-letter { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--serif); font-size: 1.8rem; color: var(--muted); background: var(--surface-2); }
+.unit-letter { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--title); font-size: 1.5rem; color: var(--muted); background: var(--surface-2); }
 .unit-more { display: grid; justify-items: center; min-height: 44px; margin-top: 20px; }
 
 .skeleton { display: block; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
@@ -681,8 +683,8 @@ button.cat:hover:not(:disabled) { filter: brightness(1.2); }
 .sheet-bar { position: sticky; z-index: 11; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--sheet-top); border-bottom: 1px solid var(--line); }
 .sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 24px 28px; }
 .sheet-body > :empty { display: none; }
-.sheet h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.08; overflow-wrap: anywhere; }
-.sheet h3 { font-size: 1.35rem; line-height: 1.12; font-family: var(--serif); font-weight: 400; overflow-wrap: anywhere; }
+.sheet h2 { font-size: clamp(1.35rem, 4vw, 1.85rem); line-height: 1.18; overflow-wrap: anywhere; }
+.sheet h3 { font-size: 1.08rem; line-height: 1.25; font-family: var(--title); font-weight: 600; overflow-wrap: anywhere; }
 .sheet-head { display: flex; align-items: center; gap: 16px; }
 .sheet-title { min-width: 0; }
 .sheet-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
@@ -752,6 +754,8 @@ button.cat:hover:not(:disabled) { filter: brightness(1.2); }
 /* Compare */
 .versus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .versus-side { display: grid; align-content: start; justify-items: start; gap: 12px; min-width: 0; }
+/* Both cats share the same five rows, so their controls line up even when one name is longer. */
+@supports (grid-template-rows: subgrid) { .versus-side { grid-row: span 5; grid-template-rows: subgrid; } }
 .versus-side > :is(.combo, .level) { width: 100%; }
 .versus-side > :empty { display: none; }
 .versus-info { display: flex; align-items: center; gap: 12px; min-height: 60px; }
@@ -776,16 +780,25 @@ button.cat:hover:not(:disabled) { filter: brightness(1.2); }
   .stat-grid { grid-template-columns: 1fr 1fr; }
   .form-dock button { padding: 0 13px; letter-spacing: .05em; }
   .versus { gap: 12px; }
-  .versus .level { flex-wrap: wrap; gap: 4px 8px; }
+  .versus-side > * { width: 100%; }
+  .versus .level { flex-wrap: wrap; gap: 4px 6px; }
+  .versus .level .label { font-size: .62rem; letter-spacing: .04em; }
+  .versus .level input[type="number"] { width: 50px; padding: 0; }
+  .versus .level .muted { font-size: .8rem; }
   .versus .level input[type="range"] { flex: 1 1 100%; order: 1; }
-  .versus .form-dock { flex-wrap: wrap; border-radius: 22px; }
-  .versus .form-dock button { flex: 1; padding: 0 7px; font-size: .62rem; letter-spacing: .02em; }
+  .versus .form-dock { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; width: 100%; }
+  .versus .form-dock:has(button:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; border-radius: 24px; }
+  .versus .form-dock button { padding: 0; font-size: clamp(.6rem, 2.9vw, .72rem); letter-spacing: 0; text-transform: none; }
   .versus-info { flex-direction: column; align-items: flex-start; }
   .versus-row { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); gap: 4px; }
   .versus-row > .label { font-size: .6rem; letter-spacing: .06em; }
   .versus-value { padding-inline: 8px; }
   .versus-value strong { font-size: .98rem; }
 }
+
+/* Numbers that change while you look. In Be Vietnam Pro a 1 is narrower than an 8, so they would
+   wobble. Inter can make every digit equally wide. */
+.clock, .stat-value, .versus-value strong, .level input[type="number"] { font-family: Inter, var(--sans); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 footer { padding-block: 48px 28px; }
 

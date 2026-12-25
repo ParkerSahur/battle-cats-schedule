@@ -83,6 +83,8 @@ Guaranteed and Step-Up often run for only part of the banner, so each has its ow
 
 ## Theme
 
+The font is Be Vietnam Pro, from the Google Fonts link in `index.html`. `--title` (titles) and `--sans` (the rest) in `style.css` choose it. Its digits are not equally wide, so countdowns and live stats use Inter.
+
 The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStorage` as `bc-theme`. `app.js` works out `--text` and `--on-accent` from them so text stays readable. Other colors in `style.css` derive from these.
 
 Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet, `--exclusive` pink) stay the same on every page theme. Track cells are tinted dark glass with white text on every theme. A rich tint with a glow means an Uber, Legend or exclusive you roll yourself.
@@ -110,6 +112,7 @@ Stage backgrounds are the `STAGES` list in `app.js`, saved as `stage-<id>`. Each
 - `cat-stats.js` shares one name with the other files: `CatPages.peek(catId)` opens the drawer. `load()` is the only place that downloads `data/cat-stats.json`, once.
 - The preferred level is saved as `bc-stats-level`. Cards and sorting always use level 30.
 - Closing a sheet opened from the list goes Back, so the scroll position stays.
+- In Compare each cat has its own level. Sync Levels is off until pressed.
 - In `STATS`, `better` says whether Compare highlights the higher (1) or lower (-1) number.
 - Spirits and the nameless dummy (cat 674) are left out of the list, but a direct link to them works.
 - The stats button on a track cell is next to the cat's button, not inside it, so it can never roll the cat.

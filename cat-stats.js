@@ -471,7 +471,7 @@ const CatPages = (() => {
     const sides = [leftId, rightId].map((id) => (data.cats[id] ? newView(id) : null));
     if (compareWith?.id === leftId) sides[0] = { ...compareWith, talents: { ...compareWith.talents } };
     compareWith = null;
-    let synced = true;
+    let synced = false; // each cat has its own level until Sync Levels is pressed
     let treasures = sides[0]?.treasures ?? true;
     const order = units.map((u) => u.id).sort((a, b) => data.cats[b].rarity - data.cats[a].rarity || a - b);
     const byId = new Map(units.map((u) => [u.id, u]));
