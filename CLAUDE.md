@@ -6,7 +6,9 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `style.css`, `app.js` | The site |
+| `index.html`, `style.css` | The site |
+| `app.js` | Theme, tabs and the Gacha Schedule. Also the helpers `tracker.js` uses |
+| `tracker.js` | The Seed Tracker page: Tracks, Find a Cat, Find My Seed |
 | `seed-engine.js` | Seed Tracker maths: `SeedEngine.generateTrack` and `SeedEngine.findCatAcrossBanners` |
 | `seed-seeker-worker.js` | Seed Finder, runs as a Web Worker. Its messages are described at the top of the file |
 | `data/gacha.json` | Generated banner data. Do not edit by hand |
@@ -37,11 +39,11 @@ The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{i
 
 Banners with the same name and end date become one card: the entry with the most Ubers, with the earliest start date. Different end dates stay separate.
 
-Seed Tracker catch: `guaranteed`, `step_up` and `start_date` are combined across the group, but `rates` and `pools` come from one entry. A card can say Guaranteed before its guaranteed days begin.
+`guaranteed_start` and `step_up_start` keep the first day each was true, often later than `start_date`. `extraOn()` in `app.js` checks them. Known gaps: `rates` and `pools` come from one entry of the group, and a Guaranteed period that stops before the banner ends is still shown until the end (24 past cases).
 
 ## data/gacha.json
 
-`{ last_updated, cats: {}, banners: [], permanent: [] }`, with one banner or cat per line. `cats` maps each cat ID in the pools to `{ name, rarity }` (2 = Rare, 3 = Super Rare, 4 = Uber Rare, 5 = Legend Rare). `last_updated` is UTC, or null before the first run. `permanent` holds one Platinum Capsule and one Legend Capsule (the version with the most Ubers) and anything longer than 180 days. Each banner:
+`{ last_updated, cats: {}, banners: [], permanent: [] }`, with one banner or cat per line. `cats` maps each cat ID in the pools to `{ name, rarity }` (2 = Rare, 3 = Super Rare, 4 = Uber Rare, 5 = Legend Rare), plus `exclusive: true` for the limited cats godfat's site highlights. `last_updated` is UTC, or null before the first run. `permanent` holds one Platinum Capsule and one Legend Capsule (the version with the most Ubers) and anything longer than 180 days. Each banner:
 
 | Field | Meaning |
 | --- | --- |
@@ -51,6 +53,7 @@ Seed Tracker catch: `guaranteed`, `step_up` and `start_date` are combined across
 | `description` | The in-game tagline, shown under the title |
 | `start_date`, `end_date` | `YYYY-MM-DD`, in the visitor's local time. Banners start at 11:00 AM and end at 10:59 AM |
 | `guaranteed`, `step_up` | Booleans |
+| `guaranteed_start`, `step_up_start` | First day it is on, or null |
 | `fest_type` | `"uberfest"`, `"epicfest"`, `"superfest"` or null |
 | `uber_rate` | Percent, such as `5.0`, or null |
 | `ubers` | Uber names in the pool |
@@ -61,6 +64,10 @@ Seed Tracker catch: `guaranteed`, `step_up` and `start_date` are combined across
 ## Theme
 
 The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStorage` as `bc-theme`. `app.js` works out `--text` and `--on-accent` from them so text stays readable. Other colors in `style.css` derive from these.
+
+Cat colors (`.rare`, `.super`, `.uber`, ...) are the default theme of godfat's site and stay the same on every page theme. Solid means an Uber, Legend or exclusive you roll yourself; a tint means anything else.
+
+The tracker saves the seed, last cat, banner and Undo history in `localStorage` as `bc-tracker`. Keep `last` with the seed: it decides whether 1A is a duplicate.
 
 ## Netlify credits
 
@@ -74,5 +81,4 @@ GitHub may pause scheduled workflows after 60 days without repository activity. 
 
 ## Roadmap
 
-- **v2, Stages tab:** add `<a href="#stages" data-tab="stages">` and `<main class="wrap" data-view="stages">` in `index.html`. `showTab()` handles the switching. Put its data in its own `data/stages.json`.
-- **Seed Tracker tab:** the maths and data are done, the page is not. Same tab pattern. Load `seed-engine.js` with a `<script>` tag before `app.js`.
+- **Stages tab:** add `<a href="#stages" data-tab="stages">` and `<main class="wrap" data-view="stages">` in `index.html`. `showTab()` handles the switching. Put its data in its own `data/stages.json`.

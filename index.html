@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Battle Cats Gacha Schedule</title>
-  <meta name="description" content="Active and upcoming Battle Cats gacha banners with live countdowns.">
+  <title>Battle Cats Gacha Schedule and Seed Tracker</title>
+  <meta name="description" content="Active and upcoming Battle Cats gacha banners with live countdowns, plus a seed tracker.">
   <meta name="theme-color" content="#040711">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234da3ff'/%3E%3Cpath d='M2 16h28' stroke='%2305070e' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%2305070e' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script src="seed-engine.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="tracker.js" defer></script>
 </head>
 <body>
   <header class="wrap topbar">
@@ -22,11 +24,13 @@
     <button type="button" class="btn" id="open-theme">Customize Colors</button>
   </header>
 
-  <!-- To add a page: add a link here and a matching <main data-view="..."> below. -->
+  <!-- To add a page: add a link here and a matching data-view="..." below. -->
   <nav class="wrap site-tabs" aria-label="Main" hidden>
     <a href="#gacha" data-tab="gacha">Gacha Schedule</a>
+    <a href="#tracker" data-tab="tracker">Seed Tracker</a>
   </nav>
 
+  <div data-view="gacha">
   <div class="dock">
     <div class="wrap">
       <nav class="category-tabs" aria-label="Jump to a group of banners">
@@ -38,7 +42,7 @@
     </div>
   </div>
 
-  <main class="wrap" data-view="gacha">
+  <main class="wrap">
     <div class="hero">
       <h1>Gacha <em>Schedule</em></h1>
       <p>Every Battle Cats banner that is running or on the way, counted down to the second.</p>
@@ -80,10 +84,86 @@
       <div class="cards"></div>
     </section>
   </main>
+  </div>
+
+  <main class="wrap tracker" data-view="tracker" hidden>
+    <div class="hero">
+      <h1>Seed <em>Tracker</em></h1>
+      <p>See which cats you will roll next, on every banner.</p>
+    </div>
+
+    <form class="panel setup" id="tracker-form">
+      <label class="field grow">
+        <span class="label">Banner</span>
+        <select id="tracker-banner"></select>
+      </label>
+      <label class="field">
+        <span class="label">Your seed</span>
+        <input type="text" id="tracker-seed" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567890" aria-describedby="seed-error">
+      </label>
+      <label class="field">
+        <span class="label">Rolls</span>
+        <select id="tracker-slots">
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="300">300</option>
+        </select>
+      </label>
+      <button type="button" class="btn" id="tracker-simulate" aria-pressed="false">Simulate Guaranteed</button>
+      <p class="error" id="seed-error" role="alert"></p>
+      <p class="muted" id="tracker-note" role="status">Loading the banners…</p>
+    </form>
+
+    <div class="modes" role="group" aria-label="Seed Tracker tools">
+      <button type="button" data-mode="tracks">Tracks</button>
+      <button type="button" data-mode="find">Find a Cat</button>
+      <button type="button" data-mode="seek">Find My Seed</button>
+    </div>
+
+    <!-- Filled in by tracker.js -->
+    <ul class="legend-key" id="color-key" aria-label="What the colors mean"></ul>
+
+    <section data-panel="tracks" aria-label="Tracks">
+      <div class="track-bar">
+        <p id="track-status" role="status"></p>
+        <button type="button" class="btn" id="track-undo">Undo</button>
+      </div>
+      <div class="track" id="track"></div>
+    </section>
+
+    <section data-panel="find" aria-label="Find a Cat" hidden>
+      <div class="filters">
+        <input type="search" id="cat-search" placeholder="Cat name" aria-label="Search for a cat by name" autocomplete="off">
+      </div>
+      <p class="muted center" id="cat-hint"></p>
+      <div class="chips center" id="cat-options"></div>
+      <div class="results" id="cat-results" aria-live="polite"></div>
+    </section>
+
+    <section data-panel="seek" aria-label="Find My Seed" hidden>
+      <div class="panel">
+        <h2>Your rolls, oldest first</h2>
+        <p class="muted">Pick the banner you rolled on above. Then tap your last 7 to 10 cats below, in the order you got them. Leave out the Uber from a Guaranteed or Step-Up draw. More cats means fewer false matches.</p>
+        <ol class="rolls" id="seek-rolls"></ol>
+        <label class="check"><input type="checkbox" id="seek-bonus"> Right after these, I also got a guaranteed Uber from the same multi-draw</label>
+        <div class="actions">
+          <button type="button" class="btn primary" id="seek-start">Find My Seed</button>
+          <button type="button" class="btn" id="seek-back">Remove Last</button>
+          <button type="button" class="btn" id="seek-clear">Clear</button>
+        </div>
+        <progress id="seek-progress" max="1" value="0" aria-label="Search progress" hidden></progress>
+        <div id="seek-result" role="status"></div>
+      </div>
+      <div class="filters">
+        <input type="search" id="seek-search" placeholder="Filter cats" aria-label="Filter the cats on this banner" autocomplete="off">
+      </div>
+      <div id="seek-pool"></div>
+    </section>
+  </main>
 
   <footer class="wrap muted">
     <p>Banners start at 11:00 AM and end at 10:59 AM, your local time. Data from
-      <a href="https://gitlab.com/godfat/battle-cats-rolls">battle-cats-rolls</a> by godfat.
+      <a href="https://gitlab.com/godfat/battle-cats-rolls">battle-cats-rolls</a> by godfat, who also worked out the seed tracker rules and its colors.
       Unofficial fan site, not affiliated with PONOS.</p>
   </footer>
 

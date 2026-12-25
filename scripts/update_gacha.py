@@ -43,6 +43,8 @@ SERIES_NAMES = {
 # Fest exclusives. Uberfest has the first group, Epicfest the second, Superfest both.
 UBERFEST_EXCLUSIVES = {270, 319, 381, 530, 586, 642, 691, 780, 838}  # Baby Gao, Miko Mitama, ...
 EPICFEST_EXCLUSIVES = {334, 379, 442, 544, 610, 658, 706, 788, 860}  # Shadow Gao, Dark Mitama, ...
+# Other limited cats that godfat's site also colors as exclusive (find_cat.rb): Pai-Pai, Emma, ...
+OTHER_EXCLUSIVES = {284, 287, 398, 436, 485, 521, 560, 613, 687, 759, 784, 811, 874, 887, 889}
 FEST_MIN_UBERS = 50      # Fests are huge; smaller sets that borrow exclusives do not count
 FEST_MIN_EXCLUSIVES = 3
 FEST_NAMES = {"uberfest": "Uberfest", "epicfest": "Epicfest", "superfest": "Superfest"}
@@ -187,9 +189,13 @@ def seed_pools(cat_ids, cats):
 
 
 def cats_in(banners, cats):
-    """{id: {name, rarity}} for the cats these banners use, so names are stored only once."""
+    """{id: {name, rarity}} for the cats these banners use, so names are stored only once.
+
+    Exclusive cats also get "exclusive": true.
+    """
     used = {c for b in banners for pool in b["pools"].values() for c in pool}
-    return {str(c): cats[c] for c in sorted(used)}
+    exclusive = UBERFEST_EXCLUSIVES | EPICFEST_EXCLUSIVES | OTHER_EXCLUSIVES
+    return {str(c): {**cats[c], **({"exclusive": True} if c in exclusive else {})} for c in sorted(used)}
 
 
 def clean(text):
@@ -274,17 +280,21 @@ def merge_same_ending(banners):
     """Show a banner once when several entries for it end at the same time.
 
     The entry with the most Ubers (then the highest gacha ID) wins. It takes the
-    earliest start date of the group, and keeps Guaranteed / Step-Up if any had it.
+    earliest start date of the group, and keeps Guaranteed / Step-Up if any had it,
+    with the first day that was true (often later than the banner's own start).
     Entries that end on different dates stay separate.
     """
     groups = {}
     for banner in banners:
         groups.setdefault((banner["name"].strip().casefold(), banner["end_date"]), []).append(banner)
     rank = lambda b: (len(b["ubers"]), b["gacha_id"], b["start_date"])
+    first = lambda group, field: min((b[field] for b in group if b[field]), default=None)
     return [{**max(group, key=rank),
-             "start_date": min(b["start_date"] for b in group),
+             "start_date": first(group, "start_date"),
              "guaranteed": any(b["guaranteed"] for b in group),
-             "step_up": any(b["step_up"] for b in group)}
+             "guaranteed_start": first(group, "guaranteed_start"),
+             "step_up": any(b["step_up"] for b in group),
+             "step_up_start": first(group, "step_up_start")}
             for group in groups.values()]
 
 
@@ -329,7 +339,9 @@ def build(data, today):
             "start_date": start.isoformat(),
             "end_date": end.isoformat(),
             "guaranteed": bool(event.get("guaranteed")),
+            "guaranteed_start": start.isoformat() if event.get("guaranteed") else None,
             "step_up": bool(event.get("step_up")),
+            "step_up_start": start.isoformat() if event.get("step_up") else None,
             "fest_type": fest,
             # Source rates are out of 10000; stored as a percentage.
             "uber_rate": round(rate / 100, 2) if isinstance(rate, (int, float)) else None,

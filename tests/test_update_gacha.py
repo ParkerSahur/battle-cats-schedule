@@ -46,6 +46,14 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((banner["id"], banner["start_date"], len(banner["ubers"])), ("late", "2030-01-10", 2))
         self.assertTrue(banner["guaranteed"])
 
+    def test_guaranteed_and_step_up_keep_their_own_start(self):
+        events = {"plain": event(1), "g": event(1, start=14, guaranteed=True), "s": event(1, start=16, step_up=True)}
+        banner, = build(events, self.pools)
+        self.assertEqual((banner["start_date"], banner["guaranteed_start"], banner["step_up_start"]),
+                         ("2030-01-10", "2030-01-14", "2030-01-16"))
+        banner, = build({"plain": event(1)}, self.pools)
+        self.assertEqual((banner["guaranteed_start"], banner["step_up_start"]), (None, None))
+
     def test_different_end_dates_stay_separate(self):
         events = {"first half": event(1, end_on=dt.date(2030, 1, 15)), "second half": event(1, guaranteed=True)}
         self.assertEqual(len(build(events, self.pools)), 2)
@@ -83,6 +91,8 @@ class SeedDataTests(unittest.TestCase):
         banners = self.build([41, 21])
         cats = ug.cats_in(banners, ug.index_cats(self.cats))
         self.assertEqual(cats, {"21": {"name": "Cat 21", "rarity": 2}, "41": {"name": "Cat 41", "rarity": 4}})
+        limited = [{"pools": {"uber": [334]}}]
+        self.assertTrue(ug.cats_in(limited, {334: {"name": "Shadow Gao", "rarity": 4}})["334"]["exclusive"])
         gone = {**banners[0], "end_date": "2030-01-01"}
         old = {"last_updated": "x", "banners": [gone, *banners], "permanent": [],
                "cats": {**cats, "50": {"name": "Cat 50", "rarity": 5}}}

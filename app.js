@@ -101,7 +101,7 @@ function showTab() {
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
-const state = { banners: [], query: "", guaranteedOnly: false, open: new Set() };
+const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // every countdown and progress bar on the cards
 
@@ -117,6 +117,14 @@ function sectionOf(banner, now) {
   if (now >= banner.end) return now - banner.end < KEEP_ENDED_MS ? "ended" : null;
   return banner.permanent ? "permanent" : "active";
 }
+
+/** Is Guaranteed or Step-Up on? It often starts days after the banner does.
+ *  `kind` is "guaranteed" or "step_up". For an upcoming banner this means on its first day. */
+const extraOn = (banner, kind, now) => banner[kind] && Math.max(now, banner.start) >= banner[`${kind}_from`];
+
+/** Changes whenever the page needs to redraw a banner. */
+const phaseOf = (banner, now) =>
+  [sectionOf(banner, now), extraOn(banner, "guaranteed", now), extraOn(banner, "step_up", now)].join();
 
 function duration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -192,8 +200,14 @@ function makeRate(banner) {
 
 function makeBadges(banner) {
   const badges = el("span", "badges");
-  if (banner.guaranteed) badges.append(el("span", "badge guaranteed", "Guaranteed Uber"));
-  if (banner.step_up) badges.append(el("span", "badge step-up", "Step-Up"));
+  const extra = (kind, className, on, later) => {
+    if (!banner[kind]) return;
+    badges.append(extraOn(banner, kind, Date.now())
+      ? el("span", `badge ${className}`, on)
+      : el("span", `badge ${className} later`, `${later} from ${formatDay(banner[`${kind}_from`])}`));
+  };
+  extra("guaranteed", "guaranteed", "Guaranteed Uber", "Guaranteed");
+  extra("step_up", "step-up", "Step-Up", "Step-Up");
   if (FEST_LABELS[banner.fest_type]) badges.append(el("span", `badge ${banner.fest_type}`, FEST_LABELS[banner.fest_type]));
   return badges;
 }
@@ -282,6 +296,7 @@ function render() {
   for (const banner of state.banners) {
     const section = sectionOf(banner, now);
     banner.section = section;
+    banner.phase = phaseOf(banner, now);
     if (!section || (state.guaranteedOnly && !banner.guaranteed)) continue;
     const hits = new Set(query ? banner.ubers.filter((u) => normalize(u).includes(query)) : []);
     if (query && !hits.size && !normalize(banner.name).includes(query) && !normalize(banner.description).includes(query)) continue;
@@ -460,10 +475,12 @@ function jumpTo(banner) {
 
 function tick() {
   const now = Date.now();
-  // A banner just started or ended: move it to its new section.
-  if (state.banners.some((b) => sectionOf(b, now) !== b.section)) {
+  // A banner, or its Guaranteed days, just started or ended.
+  if (state.banners.some((b) => phaseOf(b, now) !== b.phase)) {
     buildSpotlight();
-    return render();
+    render();
+    document.dispatchEvent(new Event("banners-changed")); // for tracker.js
+    return;
   }
   for (const timer of [...ticking, ...spot.ticking]) updateTimer(timer, now);
 }
@@ -473,7 +490,14 @@ async function loadGacha() {
     const response = await fetch("data/gacha.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    const prepare = (permanent) => (b) => ({ ...b, permanent, start: rotationTime(b.start_date), end: rotationTime(b.end_date, true) });
+    const prepare = (permanent) => (b) => ({
+      ...b, permanent,
+      start: rotationTime(b.start_date),
+      end: rotationTime(b.end_date, true),
+      guaranteed_from: rotationTime(b.guaranteed_start ?? b.start_date),
+      step_up_from: rotationTime(b.step_up_start ?? b.start_date),
+    });
+    state.cats = data.cats;
     state.banners = [...data.banners.map(prepare(false)), ...data.permanent.map(prepare(true))];
     buildSpotlight();
     render();
@@ -483,11 +507,12 @@ async function loadGacha() {
     } else {
       $("#status").textContent = "No banner data yet. On GitHub, open Actions, choose “Update gacha schedule”, then Run workflow.";
     }
+    document.dispatchEvent(new Event("banners-changed")); // for tracker.js
     setInterval(tick, 250); // more often than once a second, so no second is skipped
   } catch (error) {
     console.error(error);
     for (const s of document.querySelectorAll("[data-section], .dock")) s.hidden = true;
-    $("#status").textContent = "The schedule could not be loaded. Check your connection and refresh the page.";
+    for (const s of ["#status", "#tracker-note"]) $(s).textContent = "The banners could not be loaded. Check your connection and refresh the page.";
   }
 }
 
