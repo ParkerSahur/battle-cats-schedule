@@ -94,7 +94,8 @@ const STAGES = [
   ["ice-cavern", "Ice Cavern", "#000001"], ["sunken-sea", "Sunken Sea", "#46cdf1"], ["ruined-city", "Ruined City", "#bd7633"],
   ["moon", "Moon", "#040d2a"], ["graveyard", "Graveyard", "#1a3d38"], ["forest", "Forest", "#9ecceb"],
   ["misty-woods", "Misty Woods", "#ffffff"],
-].map(([id, name, sky]) => ({ choice: `stage-${id}`, name, sky, url: `images/stages/${id}.webp` }));
+].map(([id, name, sky]) => ({ choice: `stage-${id}`, name, sky, url: `images/stages/${id}.webp`,
+  ratio: id === "cloud-tops" ? 1198 / 511 : 722 / 240 })); // width over height of the picture
 // The first is the default.
 const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal", "painted", ...STAGES.map((s) => s.choice)];
 
@@ -107,6 +108,7 @@ function applyBackdrop(style) {
     $(".stage").style.backgroundColor = stage.sky;
     $(".stage i").style.backgroundImage = `url("${stage.url}")`;
   }
+  requestMotion();
   for (const button of document.querySelectorAll("[data-backdrop-choice]")) {
     button.setAttribute("aria-pressed", button.dataset.backdropChoice === style);
   }
@@ -152,6 +154,39 @@ function makeDials() {
   }
 }
 
+/* ----- Movement: the background answers to scrolling ----- */
+let motionFrame = 0;
+function requestMotion() {
+  if (!motionFrame) motionFrame = requestAnimationFrame(moveBackdrop);
+}
+
+/** Place every layer for the current scroll position. Far things move less than near ones.
+ *  Only `translate`, `rotate` and `scale` change, which is cheap, and the CSS drift still applies. */
+function moveBackdrop(time) {
+  motionFrame = 0;
+  const still = reducedMotion.matches;
+  const y = still ? 0 : scrollY;
+  const near = Math.min(y, 1600); // the glows and stars stop before they leave the screen
+  const shift = (selector, x, down) => { $(selector).style.translate = `${x.toFixed(1)}px ${down.toFixed(1)}px`; };
+  shift(".hero-glow", 0, -near * 0.22);
+  shift(".upper", -near * 0.12, near * 0.14);
+  shift(".lower", near * 0.14, -near * 0.2);
+  document.querySelectorAll(".stars i").forEach((group, i) => { group.style.translate = `0 ${(-near * [0.05, 0.11, 0.2][i]).toFixed(1)}px`; });
+  shift(".dot-grid", 0, -((y * 0.3) % 32)); // the grid repeats every 32px, so this never runs out
+  for (const face of document.querySelectorAll(".dial-face")) face.style.rotate = `${(y * -0.06).toFixed(2)}deg`;
+  for (const ring of document.querySelectorAll(".dial-ring")) ring.style.rotate = `${(y * 0.1).toFixed(2)}deg`;
+
+  // A stage picture pans sideways, like the camera moving across a battle. It also drifts slowly.
+  const stage = STAGES.find((s) => `url("${s.url}")` === $(".stage i").style.backgroundImage);
+  if (document.documentElement.dataset.backdrop !== "stage" || !stage) return;
+  const picture = $(".stage i");
+  const tile = picture.offsetHeight * stage.ratio;
+  picture.style.right = `${-Math.ceil(tile)}px`; // one extra copy to slide into view
+  const travel = still ? 0 : y * 0.6 + time / 90;
+  picture.style.translate = `${(-(travel % tile)).toFixed(1)}px 0`;
+  if (!still && !document.hidden) requestMotion(); // keep drifting
+}
+
 /** A button with a small picture for each stage. The pictures load when the panel is opened. */
 function makeStagePicker() {
   for (const stage of STAGES) {
@@ -170,6 +205,9 @@ function makeStagePicker() {
 function setupBackdrop() {
   makeStagePicker(); // first, so its buttons are wired up and marked below
   addEventListener("scroll", holdBackdrop, { passive: true });
+  for (const type of ["scroll", "resize"]) addEventListener(type, requestMotion, { passive: true });
+  document.addEventListener("visibilitychange", requestMotion);
+  reducedMotion.addEventListener("change", requestMotion);
   makeStars();
   makeDials();
   let saved = null;

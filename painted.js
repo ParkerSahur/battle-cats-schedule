@@ -13,7 +13,7 @@
   const ctx = canvas.getContext("2d");
   const aim = { x: 0, y: 0 }, now = { x: 0, y: 0 };
   let cursor = null;
-  let width = 0, height = 0, embers = [], spark = null, sparkColor = "", checked = 0, frame = 0, last = 0;
+  let width = 0, height = 0, embers = [], spark = null, sparkColor = "", checked = 0, frame = 0, last = 0, depth = 0;
 
   /** A soft glowing dot in the accent color, drawn once and copied for every ember. */
   function makeSpark(color) {
@@ -51,7 +51,6 @@
     frame = requestAnimationFrame(draw);
     const dt = Math.min(0.05, (time - last) / 1000);
     last = time;
-    if (root.classList.contains("scrolling")) return; // as the other styles do, to scroll smoothly
     if (!spark || time - checked > 1000) { // follow the color customizer
       checked = time;
       const color = getComputedStyle(root).getPropertyValue("--accent").trim();
@@ -59,9 +58,12 @@
     }
     now.x += (aim.x - now.x) * Math.min(1, dt * 4);
     now.y += (aim.y - now.y) * Math.min(1, dt * 4);
+    // Scrolling moves you into the painting: near layers grow more, and the big cat rises.
+    depth += (Math.min(1, scrollY / 1400) - depth) * Math.min(1, dt * 6);
     for (const layer of layers) {
       const d = layer.dataset.depth;
-      layer.style.transform = `translate3d(${(-now.x * d * 0.5).toFixed(2)}px, ${(-now.y * d * 0.22).toFixed(2)}px, 0)`;
+      const rise = layer === head ? depth * -110 : 0;
+      layer.style.transform = `translate3d(${(-now.x * d * 0.5).toFixed(2)}px, ${(rise - now.y * d * 0.22).toFixed(2)}px, 0) scale(${(1 + depth * d * 0.004).toFixed(4)})`;
     }
     const box = head.getBoundingClientRect();
     if (cursor) {
@@ -90,6 +92,7 @@
   /** Run only when this style is chosen, the tab is showing and motion is welcome. */
   function start() {
     cancelAnimationFrame(frame);
+    if (still.matches) for (const layer of layers) layer.style.transform = "";
     if (root.dataset.backdrop !== "painted" || still.matches || document.hidden) return ctx.clearRect(0, 0, width, height);
     resize();
     last = performance.now();

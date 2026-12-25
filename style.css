@@ -73,7 +73,7 @@ input, select { font-family: inherit; }
 body:has([data-view="gacha"][hidden]) .tint { opacity: 0; }
 
 .dot-grid {
-  inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1.5px) 0 0 / 32px 32px;
+  inset: 0 0 -32px; background: radial-gradient(circle, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1.5px) 0 0 / 32px 32px;
   mask-image: radial-gradient(120% 75% at 50% 0, #000 30%, transparent 100%);
 }
 
@@ -157,7 +157,7 @@ body:has([data-view="gacha"][hidden]) .tint { opacity: 0; }
 .stage { display: none; inset: 0; }
 [data-backdrop="stage"] .stage { display: block; }
 [data-backdrop="stage"] :is(.orb, .dot-grid, .stars, .dial) { display: none; }
-.stage i { position: absolute; inset: auto 0 0; height: 72%; background: center bottom / auto 100% repeat-x; mask-image: linear-gradient(transparent, #000 16%); }
+.stage i { position: absolute; inset: auto 0 0; height: 72%; background: left bottom / auto 100% repeat-x; mask-image: linear-gradient(transparent, #000 16%); }
 .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg-start) 62%, transparent), color-mix(in srgb, var(--bg-start) 40%, transparent) 45%, color-mix(in srgb, var(--bg-start) 24%, transparent)); }
 [data-backdrop="stage"] :is(.hero p, .toolbar .label) { color: var(--text); }
 [data-backdrop="stage"] footer { margin-bottom: 16px; }
