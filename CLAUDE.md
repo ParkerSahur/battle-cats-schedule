@@ -11,6 +11,7 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 | `tracker.js` | The Seed Tracker page: Track A / B, Find My Seed, Find a Cat, and the wishlist |
 | `seed-engine.js` | Seed Tracker maths: `SeedEngine.generateTrack` and `SeedEngine.findCatAcrossBanners` |
 | `seed-seeker-worker.js` | Seed Finder, runs as a Web Worker. Its messages are described at the top of the file |
+| `images/banners/` | Banner pictures (860 x 240), supplied by the owner |
 | `data/gacha.json` | Generated banner data. Do not edit by hand |
 | `scripts/update_gacha.py` | Downloads `bc-en.yaml` and builds `data/gacha.json` |
 | `tests/test_update_gacha.py` | Updater tests, using made-up banners |
@@ -32,6 +33,8 @@ Never read all of `bc-en.yaml` into context, and never commit it.
 Checked against the real file in December 2026: `events` (`start_on`, `end_on`, `id`, `name`, `version`, `uber`, `guaranteed`, `step_up`, `platinum`), `gacha` (`cats`, `series_id`, `name`) and `cats` (`name`, `rarity`). Card titles come from `series_id` (`SERIES_NAMES`). Fest type comes from the exclusives in the pool. `events.name` is only the in-game tagline.
 
 ## Banner artwork
+
+Pictures in `images/banners/` come first. To add one, save it there and add the banner name to `BANNER_ART` in `app.js`. Other banners use `banner_image` from the wiki:
 
 The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{id}.png`, and reuses links already in `gacha.json`. **Not verified:** the wiki's bot check returned 403 to the cloud session that wrote this, so the naming has not been tested against the live API. If the lookup fails, `banner_image` is null and the card shows no picture.
 
