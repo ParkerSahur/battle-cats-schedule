@@ -220,7 +220,7 @@ function showTab() {
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
-const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, tab: "active", open: new Set() };
+const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, tab: "all", open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // every countdown and progress bar on the cards
 
@@ -297,6 +297,8 @@ function makeDates(banner) {
  * A number is one exact gacha_id, for banners whose cats change every time they run. */
 const BANNER_ART = {
   "Air Busters": "air-busters.png",
+  "Buster Fest": "buster-fest.png",
+  "Dark Heroes": "dark-heroes.jpg",
   "Dragon Emperors": "dragon-emperors.png",
   "Dynamites": "dynamites.png",
   "Easter Carnival": "easter-carnival.png",
@@ -318,6 +320,8 @@ const BANNER_ART = {
   "Xmas Gals": "xmas-gals.webp",
   1089: "best-of-the-best-1089.webp",
   1091: "ultra-4-selection-1091.webp",
+  1092: "miracle-4-selection-1092.png",
+  1093: "excellent-4-selection-1093.png",
 };
 
 /** The picture for a banner: ours if there is one, otherwise the wiki's (or null). */
