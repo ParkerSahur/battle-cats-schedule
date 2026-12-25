@@ -174,7 +174,8 @@ function makeDates(banner) {
   return line;
 }
 
-/* Our own pictures: banner name -> file in images/banners. */
+/* Our own pictures: banner name -> file in images/banners.
+ * A number is one exact gacha_id, for banners whose cats change every time they run. */
 const BANNER_ART = {
   "Air Busters": "air-busters.png",
   "Dragon Emperors": "dragon-emperors.png",
@@ -194,11 +195,14 @@ const BANNER_ART = {
   "Uberfest": "uberfest.png",
   "Ultra Souls": "ultra-souls.png",
   "Wargods Vajiras": "wargods-vajiras.png",
+  "Xmas Gals": "xmas-gals.webp",
+  1089: "best-of-the-best-1089.webp",
+  1091: "ultra-4-selection-1091.webp",
 };
 
 /** The picture for a banner: ours if there is one, otherwise the wiki's (or null). */
 function artFor(banner) {
-  const file = BANNER_ART[banner.name] ?? BANNER_ART[banner.name.split(":")[0]];
+  const file = BANNER_ART[banner.gacha_id] ?? BANNER_ART[banner.name] ?? BANNER_ART[banner.name.split(":")[0]];
   return file ? `images/banners/${file}` : banner.banner_image;
 }
 
