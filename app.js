@@ -101,7 +101,7 @@ function showTab() {
 const KEEP_ENDED_MS = 3 * 24 * 3600 * 1000;
 const FEST_LABELS = { uberfest: "Uberfest", epicfest: "Epicfest", superfest: "Superfest" };
 
-const state = { banners: [], query: "", guaranteedOnly: false, open: new Set() };
+const state = { banners: [], cats: {}, query: "", guaranteedOnly: false, open: new Set() };
 const brokenImages = new Set(); // do not retry these every time the list redraws
 let ticking = []; // every countdown and progress bar on the cards
 
@@ -117,6 +117,21 @@ function sectionOf(banner, now) {
   if (now >= banner.end) return now - banner.end < KEEP_ENDED_MS ? "ended" : null;
   return banner.permanent ? "permanent" : "active";
 }
+
+/** Is Guaranteed or Step-Up "later", "on" or "over"? Null if the banner never has it.
+ *  It can run for only part of the banner. `kind` is "guaranteed" or "step_up".
+ *  An upcoming banner is judged by its first moment, and an ended one by its last. */
+function extraPhase(banner, kind, now) {
+  if (!banner[kind]) return null;
+  const time = Math.min(Math.max(now, banner.start), banner.end - 1);
+  if (time < banner[`${kind}_from`]) return "later";
+  return time < banner[`${kind}_until`] ? "on" : "over";
+}
+const extraOn = (banner, kind, now) => extraPhase(banner, kind, now) === "on";
+
+/** Changes whenever the page needs to redraw a banner. */
+const phaseOf = (banner, now) =>
+  [sectionOf(banner, now), extraPhase(banner, "guaranteed", now), extraPhase(banner, "step_up", now)].join();
 
 function duration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -192,8 +207,15 @@ function makeRate(banner) {
 
 function makeBadges(banner) {
   const badges = el("span", "badges");
-  if (banner.guaranteed) badges.append(el("span", "badge guaranteed", "Guaranteed Uber"));
-  if (banner.step_up) badges.append(el("span", "badge step-up", "Step-Up"));
+  const extra = (kind, className, on, later) => {
+    const phase = extraPhase(banner, kind, Date.now());
+    const until = banner[`${kind}_until`];
+    if (phase === "later") badges.append(el("span", `badge ${className} later`, `${later} from ${formatDay(banner[`${kind}_from`])}`));
+    if (phase === "on") badges.append(el("span", `badge ${className}`, until < banner.end ? `${later} until ${formatDay(until)}` : on));
+    if (phase === "over") badges.append(el("span", "badge over", `${later} ended`));
+  };
+  extra("guaranteed", "guaranteed", "Guaranteed Uber", "Guaranteed");
+  extra("step_up", "step-up", "Step-Up", "Step-Up");
   if (FEST_LABELS[banner.fest_type]) badges.append(el("span", `badge ${banner.fest_type}`, FEST_LABELS[banner.fest_type]));
   return badges;
 }
@@ -214,6 +236,8 @@ function makeCard(banner, section, hits) {
   head.append(el("span", "card-name", banner.name));
   const rate = makeRate(banner);
   if (rate) head.append(rate);
+  const wish = wishlistBadge(banner); // from tracker.js
+  if (wish) badges.append(wish);
   head.append(badges);
   toggle.append(head, makeDates(banner));
   if (banner.description !== banner.name) toggle.append(el("span", "tagline", banner.description));
@@ -261,7 +285,11 @@ function makeCard(banner, section, hits) {
   toggle.setAttribute("aria-controls", body.id);
   toggle.addEventListener("click", () => setOpen(!card.classList.contains("open")));
   setOpen(state.open.has(banner.id));
-  card.append(toggle, body, track);
+  const trackLink = el("a", "track-link", "Track this banner →");
+  trackLink.href = "#tracker";
+  trackLink.setAttribute("aria-label", `Track ${banner.name} in the Seed Tracker`);
+  trackLink.addEventListener("click", () => trackBanner(banner.id)); // from tracker.js
+  card.append(toggle, trackLink, body, track);
   return card;
 }
 
@@ -282,7 +310,8 @@ function render() {
   for (const banner of state.banners) {
     const section = sectionOf(banner, now);
     banner.section = section;
-    if (!section || (state.guaranteedOnly && !banner.guaranteed)) continue;
+    banner.phase = phaseOf(banner, now);
+    if (!section || (state.guaranteedOnly && !["later", "on"].includes(extraPhase(banner, "guaranteed", now)))) continue;
     const hits = new Set(query ? banner.ubers.filter((u) => normalize(u).includes(query)) : []);
     if (query && !hits.size && !normalize(banner.name).includes(query) && !normalize(banner.description).includes(query)) continue;
     groups[section].push({ banner, hits });
@@ -460,10 +489,12 @@ function jumpTo(banner) {
 
 function tick() {
   const now = Date.now();
-  // A banner just started or ended: move it to its new section.
-  if (state.banners.some((b) => sectionOf(b, now) !== b.section)) {
+  // A banner, or its Guaranteed days, just started or ended.
+  if (state.banners.some((b) => phaseOf(b, now) !== b.phase)) {
     buildSpotlight();
-    return render();
+    render();
+    document.dispatchEvent(new Event("banners-changed")); // for tracker.js
+    return;
   }
   for (const timer of [...ticking, ...spot.ticking]) updateTimer(timer, now);
 }
@@ -473,7 +504,16 @@ async function loadGacha() {
     const response = await fetch("data/gacha.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    const prepare = (permanent) => (b) => ({ ...b, permanent, start: rotationTime(b.start_date), end: rotationTime(b.end_date, true) });
+    const prepare = (permanent) => (b) => ({
+      ...b, permanent,
+      start: rotationTime(b.start_date),
+      end: rotationTime(b.end_date, true),
+      guaranteed_from: rotationTime(b.guaranteed_start ?? b.start_date),
+      guaranteed_until: rotationTime(b.guaranteed_end ?? b.end_date, true),
+      step_up_from: rotationTime(b.step_up_start ?? b.start_date),
+      step_up_until: rotationTime(b.step_up_end ?? b.end_date, true),
+    });
+    state.cats = data.cats;
     state.banners = [...data.banners.map(prepare(false)), ...data.permanent.map(prepare(true))];
     buildSpotlight();
     render();
@@ -483,11 +523,12 @@ async function loadGacha() {
     } else {
       $("#status").textContent = "No banner data yet. On GitHub, open Actions, choose “Update gacha schedule”, then Run workflow.";
     }
+    document.dispatchEvent(new Event("banners-changed")); // for tracker.js
     setInterval(tick, 250); // more often than once a second, so no second is skipped
   } catch (error) {
     console.error(error);
-    for (const s of document.querySelectorAll("[data-section], .dock")) s.hidden = true;
-    $("#status").textContent = "The schedule could not be loaded. Check your connection and refresh the page.";
+    for (const s of document.querySelectorAll("[data-section], [data-panel], .dock")) s.hidden = true;
+    for (const s of ["#status", "#tracker-note"]) $(s).textContent = "The banners could not be loaded. Check your connection and refresh the page.";
   }
 }
 
@@ -495,11 +536,15 @@ setupTheme();
 showTab();
 setupCategoryTabs();
 setupSpotlight();
-addEventListener("hashchange", showTab);
+addEventListener("hashchange", () => {
+  showTab();
+  scrollTo(0, 0);
+  if (state.banners.length && location.hash !== "#tracker") render(); // wishlist badges may have changed
+});
 $("#search").addEventListener("input", (e) => { state.query = e.target.value; render(); });
 $("#guaranteed-only").addEventListener("click", (e) => {
   state.guaranteedOnly = !state.guaranteedOnly;
   e.currentTarget.setAttribute("aria-pressed", state.guaranteedOnly);
   render();
 });
-loadGacha();
+addEventListener("DOMContentLoaded", loadGacha); // by then tracker.js is ready too

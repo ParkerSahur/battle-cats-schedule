@@ -1,5 +1,6 @@
 """Updater tests, using made-up banners. No network needed."""
 import datetime as dt
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -45,6 +46,22 @@ class MergeTests(unittest.TestCase):
         self.assertEqual((banner["id"], banner["start_date"], len(banner["ubers"])), ("late", "2030-01-10", 2))
         self.assertTrue(banner["guaranteed"])
 
+    def test_guaranteed_and_step_up_keep_their_own_start(self):
+        events = {"plain": event(1), "g": event(1, start=14, guaranteed=True), "s": event(1, start=16, step_up=True)}
+        banner, = build(events, self.pools)
+        self.assertEqual((banner["start_date"], banner["guaranteed_start"], banner["step_up_start"]),
+                         ("2030-01-10", "2030-01-14", "2030-01-16"))
+        banner, = build({"plain": event(1)}, self.pools)
+        self.assertEqual((banner["guaranteed_start"], banner["step_up_start"]), (None, None))
+        self.assertEqual((banner["guaranteed_end"], banner["step_up_end"]), (None, None))
+
+    def test_guaranteed_ends_when_a_later_entry_drops_it(self):
+        early = {"plain": event(1), "g": event(1, start=12, guaranteed=True), "g2": event(1, start=13, guaranteed=True)}
+        banner, = build(early, self.pools)
+        self.assertEqual((banner["guaranteed_start"], banner["guaranteed_end"]), ("2030-01-12", "2030-01-20"))
+        banner, = build({**early, "off": event(1, start=15), "off2": event(1, start=17)}, self.pools)
+        self.assertEqual((banner["guaranteed_start"], banner["guaranteed_end"]), ("2030-01-12", "2030-01-15"))
+
     def test_different_end_dates_stay_separate(self):
         events = {"first half": event(1, end_on=dt.date(2030, 1, 15)), "second half": event(1, guaranteed=True)}
         self.assertEqual(len(build(events, self.pools)), 2)
@@ -58,6 +75,42 @@ class CapsuleTests(unittest.TestCase):
         cats = {c: {"name": [f"Cat {c}"], "rarity": 4} for c in (1, 2, 3)}
         permanent = ug.build({"cats": cats, "gacha": gacha, "events": events}, TODAY)[1]
         self.assertEqual(sorted(b["id"] for b in permanent), ["legend", "tie"])
+
+
+class SeedDataTests(unittest.TestCase):
+    cats = {i: {"name": [f"Cat {i}"], "rarity": r} for i, r in
+            {1: 0, 20: 2, 21: 2, 30: 3, 40: 4, 41: 4, 50: 5}.items()}
+
+    def build(self, pool, **extra):
+        rates = {"rare": 6970, "supa": 2500, "uber": 500, **extra}
+        data = {"cats": self.cats, "gacha": {1: {"cats": pool}}, "events": {"a": event(1, **rates)}}
+        return ug.build(data, TODAY)[0]
+
+    def test_pools_keep_source_order_and_repeats(self):
+        banner, = self.build([41, 21, 30, 1, 40, 20, 21, 50])
+        self.assertEqual(banner["pools"], {"rare": [21, 20, 21], "super": [30], "uber": [41, 40], "legend": [50]})
+        self.assertEqual(banner["rates"], {"rare": 6970, "super": 2500, "uber": 500, "legend": 30})
+
+    def test_unknown_cat_empties_every_pool(self):
+        banner, = self.build([41, 21, 999])
+        self.assertFalse(any(banner["pools"].values()))
+
+    def test_only_real_changes_count(self):
+        banners = self.build([41, 21])
+        cats = ug.cats_in(banners, ug.index_cats(self.cats))
+        self.assertEqual(cats, {"21": {"name": "Cat 21", "rarity": 2}, "41": {"name": "Cat 41", "rarity": 4}})
+        limited = [{"pools": {"uber": [334]}}]
+        self.assertTrue(ug.cats_in(limited, {334: {"name": "Shadow Gao", "rarity": 4}})["334"]["exclusive"])
+        gone = {**banners[0], "end_date": "2030-01-01"}
+        old = {"last_updated": "x", "banners": [gone, *banners], "permanent": [],
+               "cats": {**cats, "50": {"name": "Cat 50", "rarity": 5}}}
+        old = json.loads(ug.to_json(old))
+        self.assertTrue(ug.unchanged(old, banners, [], cats, TODAY))
+        renamed = {**cats, "21": {"name": "New name", "rarity": 2}}
+        self.assertFalse(ug.unchanged(old, banners, [], renamed, TODAY))
+        self.assertFalse(ug.unchanged(old, self.build([21, 41], uber=600), [], cats, TODAY))
+        del old["cats"]
+        self.assertFalse(ug.unchanged(old, banners, [], cats, TODAY))
 
 
 class ImageTests(unittest.TestCase):

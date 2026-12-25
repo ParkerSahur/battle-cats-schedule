@@ -6,10 +6,15 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `style.css`, `app.js` | The site |
+| `index.html`, `style.css` | The site |
+| `app.js` | Theme, tabs and the Gacha Schedule. Also the helpers `tracker.js` uses |
+| `tracker.js` | The Seed Tracker page: Track A / B, Find My Seed, Find a Cat, and the wishlist |
+| `seed-engine.js` | Seed Tracker maths: `SeedEngine.generateTrack` and `SeedEngine.findCatAcrossBanners` |
+| `seed-seeker-worker.js` | Seed Finder, runs as a Web Worker. Its messages are described at the top of the file |
 | `data/gacha.json` | Generated banner data. Do not edit by hand |
 | `scripts/update_gacha.py` | Downloads `bc-en.yaml` and builds `data/gacha.json` |
 | `tests/test_update_gacha.py` | Updater tests, using made-up banners |
+| `scripts/test_seed_engine.mjs` | Seed maths tests, with expected answers printed by godfat's own code |
 | `.github/workflows/update-gacha.yml` | Runs the updater every 12 hours, or on demand |
 | `netlify.toml` | Publish folder and the skip-deploy rule |
 
@@ -18,7 +23,7 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 - Preview: `python3 -m http.server`, then open http://localhost:8000 (opening the file directly will not load data)
 - Update data: `pip install pyyaml`, then `python scripts/update_gacha.py`
 - See the source's structure: `python scripts/update_gacha.py --inspect`
-- Test: `python -m unittest discover tests`
+- Test: `python -m unittest discover tests` and `node scripts/test_seed_engine.mjs`
 
 Never read all of `bc-en.yaml` into context, and never commit it.
 
@@ -34,9 +39,11 @@ The updater asks the Miraheze wiki for `Gatya_bnr{id}_en.png`, then `Gatya_bnr{i
 
 Banners with the same name and end date become one card: the entry with the most Ubers, with the earliest start date. Different end dates stay separate.
 
+Guaranteed and Step-Up often run for only part of the banner, so each has its own start and end. It ends when a later entry of the group begins without it. `extraPhase()` in `app.js` checks them. Known gap: `rates` and `pools` come from one entry of the group.
+
 ## data/gacha.json
 
-`{ last_updated, banners: [], permanent: [] }`. `last_updated` is UTC, or null before the first run. `permanent` holds one Platinum Capsule and one Legend Capsule (the version with the most Ubers) and anything longer than 180 days. Each banner:
+`{ last_updated, cats: {}, banners: [], permanent: [] }`, with one banner or cat per line. `cats` maps each cat ID in the pools to `{ name, rarity }` (2 = Rare, 3 = Super Rare, 4 = Uber Rare, 5 = Legend Rare), plus `exclusive: true` for the limited cats godfat's site highlights. `last_updated` is UTC, or null before the first run. `permanent` holds one Platinum Capsule and one Legend Capsule (the version with the most Ubers) and anything longer than 180 days. Each banner:
 
 | Field | Meaning |
 | --- | --- |
@@ -46,14 +53,27 @@ Banners with the same name and end date become one card: the entry with the most
 | `description` | The in-game tagline, shown under the title |
 | `start_date`, `end_date` | `YYYY-MM-DD`, in the visitor's local time. Banners start at 11:00 AM and end at 10:59 AM |
 | `guaranteed`, `step_up` | Booleans |
+| `guaranteed_start`, `guaranteed_end`, `step_up_start`, `step_up_end` | When it is on, or null. Same 11:00 AM and 10:59 AM rule |
 | `fest_type` | `"uberfest"`, `"epicfest"`, `"superfest"` or null |
 | `uber_rate` | Percent, such as `5.0`, or null |
 | `ubers` | Uber names in the pool |
 | `banner_image` | Wiki image URL, or null |
+| `rates` | `rare`, `super`, `uber`, `legend`, out of 10000 |
+| `pools` | Cat IDs for `rare`, `super`, `uber`, `legend`. The game picks by position, so never sort or de-duplicate them. All empty if the source has an unknown cat |
 
 ## Theme
 
 The customizer sets `--bg-start`, `--bg-end` and `--accent`, saved in `localStorage` as `bc-theme`. `app.js` works out `--text` and `--on-accent` from them so text stays readable. Other colors in `style.css` derive from these.
+
+Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet, `--exclusive` pink) stay the same on every page theme. Solid means an Uber, Legend or exclusive you roll yourself; a tint means anything else.
+
+## Seed Tracker
+
+- Everything in the `tracker` object is saved in `localStorage` as `bc-tracker`: seed, last cat, banner, Undo history, wishlist and options. Keep `last` with the seed: it decides whether 1A is a duplicate.
+- Change the seed only through `goTo()`, which also records Undo.
+- `makeCombo()` is the cat search box used in all three places.
+- Schedule cards call `trackBanner()` and `wishlistBadge()` from `tracker.js`. The badge looks 30 rolls ahead.
+- In Find My Seed, the checkbox for the skipped Guaranteed Uber matters: that Uber moves the seed on by one.
 
 ## Netlify credits
 
@@ -67,5 +87,4 @@ GitHub may pause scheduled workflows after 60 days without repository activity. 
 
 ## Roadmap
 
-- **v2, Stages tab:** add `<a href="#stages" data-tab="stages">` and `<main class="wrap" data-view="stages">` in `index.html`. `showTab()` handles the switching. Put its data in its own `data/stages.json`.
-- **Later, Seed Tracker tab:** same pattern, using the same `bc-en.yaml`. It needs ordered pools with cat IDs and every rarity, which `gacha.json` leaves out, so write a separate file from the updater.
+- **Stages tab:** add `<a href="#stages" data-tab="stages">` and `<main class="wrap" data-view="stages">` in `index.html`. `showTab()` handles the switching. Put its data in its own `data/stages.json`.

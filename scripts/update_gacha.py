@@ -43,9 +43,16 @@ SERIES_NAMES = {
 # Fest exclusives. Uberfest has the first group, Epicfest the second, Superfest both.
 UBERFEST_EXCLUSIVES = {270, 319, 381, 530, 586, 642, 691, 780, 838}  # Baby Gao, Miko Mitama, ...
 EPICFEST_EXCLUSIVES = {334, 379, 442, 544, 610, 658, 706, 788, 860}  # Shadow Gao, Dark Mitama, ...
+# Other limited cats that godfat's site also colors as exclusive (find_cat.rb): Pai-Pai, Emma, ...
+OTHER_EXCLUSIVES = {284, 287, 398, 436, 485, 521, 560, 613, 687, 759, 784, 811, 874, 887, 889}
 FEST_MIN_UBERS = 50      # Fests are huge; smaller sets that borrow exclusives do not count
 FEST_MIN_EXCLUSIVES = 3
 FEST_NAMES = {"uberfest": "Uberfest", "epicfest": "Epicfest", "superfest": "Superfest"}
+
+# Seed tracking. Rates are out of 10000, and pool order matters: the game picks
+# a cat by its position in the pool, so never sort or de-duplicate these lists.
+RATE_BASE = 10000
+POOL_NAMES = {2: "rare", 3: "super", 4: "uber", 5: "legend"}
 
 CAPSULE_NAMES = ("Platinum Capsule", "Legend Capsule")
 
@@ -130,22 +137,25 @@ def cat_name(cat):
     return str(name).strip() if name else None
 
 
-def index_ubers(cats):
-    """Return {cat_id: name} for Uber Rares.
+def index_cats(cats):
+    """Return {cat_id: {"name", "rarity"}} for every cat.
 
     Handles both layouts: {id: {name, rarity}} and {rarity: {id: {name}}}.
     """
-    ubers = {}
+    found = {}
     for key, value in cats.items():
         if not isinstance(value, dict):
             continue
-        if "name" in value:
-            if value.get("rarity") == UBER_RARITY and cat_name(value):
-                ubers[int(key)] = cat_name(value)
-        elif str(key) == str(UBER_RARITY):
-            for cat_id, cat in value.items():
-                if cat_name(cat):
-                    ubers[int(cat_id)] = cat_name(cat)
+        group = {key: value} if "name" in value else value
+        for cat_id, cat in group.items():
+            rarity = cat.get("rarity") if "name" in value else int(key)
+            found[int(cat_id)] = {"name": cat_name(cat) or f"Cat {cat_id}", "rarity": rarity}
+    return found
+
+
+def index_ubers(cats):
+    """Return {cat_id: name} for Uber Rares."""
+    ubers = {i: c["name"] for i, c in index_cats(cats).items() if c["rarity"] == UBER_RARITY}
     if not ubers:
         raise SourceError("no Uber Rare cats found in 'cats'")
     return ubers
@@ -156,6 +166,36 @@ def pool_ids(pool):
     if isinstance(cats, dict):           # grouped by rarity
         cats = [c for group in cats.values() for c in (group or [])]
     return [int(c) for c in cats or []]
+
+
+def seed_rates(event):
+    """Drop rates out of 10000. Legend Rare is whatever the others leave over, as in godfat's code."""
+    rare, supa, uber = (int(event.get(k) or 0) for k in ("rare", "supa", "uber"))
+    return {"rare": rare, "super": supa, "uber": uber, "legend": RATE_BASE - rare - supa - uber}
+
+
+def seed_pools(cat_ids, cats):
+    """Split a pool by rarity, keeping the source's order.
+
+    If any cat is unknown, positions cannot be trusted, so every pool is left empty
+    (godfat's site also shows no tracks for such a banner).
+    """
+    pools = {name: [] for name in POOL_NAMES.values()}
+    if all(c in cats for c in cat_ids):
+        for c in cat_ids:
+            if cats[c]["rarity"] in POOL_NAMES:
+                pools[POOL_NAMES[cats[c]["rarity"]]].append(c)
+    return pools
+
+
+def cats_in(banners, cats):
+    """{id: {name, rarity}} for the cats these banners use, so names are stored only once.
+
+    Exclusive cats also get "exclusive": true.
+    """
+    used = {c for b in banners for pool in b["pools"].values() for c in pool}
+    exclusive = UBERFEST_EXCLUSIVES | EPICFEST_EXCLUSIVES | OTHER_EXCLUSIVES
+    return {str(c): {**cats[c], **({"exclusive": True} if c in exclusive else {})} for c in sorted(used)}
 
 
 def clean(text):
@@ -236,26 +276,44 @@ def best_capsules(items):
     return others + list(best.values())
 
 
+def extra_days(group, kind):
+    """When Guaranteed or Step-Up starts and ends for entries of one banner, as (start, end).
+
+    `kind` is "guaranteed" or "step_up". It ends when a later entry begins without it,
+    or else with the banner. (None, None) if no entry has it.
+    """
+    starts = [b["start_date"] for b in group if b[kind]]
+    if not starts:
+        return None, None
+    without = [b["start_date"] for b in group if not b[kind] and b["start_date"] > max(starts)]
+    return min(starts), min(without, default=group[0]["end_date"])
+
+
 def merge_same_ending(banners):
     """Show a banner once when several entries for it end at the same time.
 
     The entry with the most Ubers (then the highest gacha ID) wins. It takes the
-    earliest start date of the group, and keeps Guaranteed / Step-Up if any had it.
+    earliest start date of the group, and keeps Guaranteed / Step-Up if any had it,
+    with the days that was true (often shorter than the banner's own run).
     Entries that end on different dates stay separate.
     """
     groups = {}
     for banner in banners:
         groups.setdefault((banner["name"].strip().casefold(), banner["end_date"]), []).append(banner)
     rank = lambda b: (len(b["ubers"]), b["gacha_id"], b["start_date"])
-    return [{**max(group, key=rank),
-             "start_date": min(b["start_date"] for b in group),
-             "guaranteed": any(b["guaranteed"] for b in group),
-             "step_up": any(b["step_up"] for b in group)}
-            for group in groups.values()]
+    merged = []
+    for group in groups.values():
+        banner = {**max(group, key=rank), "start_date": min(b["start_date"] for b in group)}
+        for kind in ("guaranteed", "step_up"):
+            banner[kind] = any(b[kind] for b in group)
+            banner[f"{kind}_start"], banner[f"{kind}_end"] = extra_days(group, kind)
+        merged.append(banner)
+    return merged
 
 
 def build(data, today):
     """Return (banners, permanent)."""
+    cats = index_cats(data["cats"])
     ubers = index_ubers(data["cats"])
     pools = {str(k): v for k, v in data["gacha"].items()}
     cutoff = today - dt.timedelta(days=KEEP_ENDED_DAYS)
@@ -294,12 +352,18 @@ def build(data, today):
             "start_date": start.isoformat(),
             "end_date": end.isoformat(),
             "guaranteed": bool(event.get("guaranteed")),
+            "guaranteed_start": start.isoformat() if event.get("guaranteed") else None,
+            "guaranteed_end": end.isoformat() if event.get("guaranteed") else None,
             "step_up": bool(event.get("step_up")),
+            "step_up_start": start.isoformat() if event.get("step_up") else None,
+            "step_up_end": end.isoformat() if event.get("step_up") else None,
             "fest_type": fest,
             # Source rates are out of 10000; stored as a percentage.
             "uber_rate": round(rate / 100, 2) if isinstance(rate, (int, float)) else None,
             "ubers": list(dict.fromkeys(ubers[c] for c in uber_ids)),
             "banner_image": None,
+            "rates": seed_rates(event),
+            "pools": seed_pools(pool_ids(pool), cats),
         }
         is_permanent = bool(capsule) or (end - start).days > PERMANENT_DAYS
         (permanent if is_permanent else banners).append(banner)
@@ -365,17 +429,35 @@ def add_images(banners, old, fetch=wiki_images):
 
 # ---------- writing ----------
 
-def unchanged(old, banners, permanent, today):
+def to_json(data):
+    """Valid JSON with one line per banner and per cat: small, and easy to read in a diff."""
+    line = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    parts = []
+    for key, value in data.items():
+        if isinstance(value, dict) and value:
+            body = ",\n".join(f"{line(k)}:{line(v)}" for k, v in value.items())
+            value = "{\n" + body + "\n}"
+        elif isinstance(value, list) and value:
+            value = "[\n" + ",\n".join(line(v) for v in value) + "\n]"
+        else:
+            value = line(value)
+        parts.append(f"{line(key)}:{value}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
+def unchanged(old, banners, permanent, cats, today):
     """True when a write would bring no new information.
 
     Banners that merely aged out are ignored: the page hides them by itself, and
-    rewriting the file just to drop them would cost a Netlify deploy.
+    rewriting the file just to drop them (or their cats) would cost a Netlify deploy.
     """
     if not old:
         return False
     cutoff = (today - dt.timedelta(days=KEEP_ENDED_DAYS)).isoformat()
     fresh = lambda items: [b for b in items if b["end_date"] >= cutoff]
+    old_cats = old.get("cats", {})
     return (bool(old.get("last_updated"))
+            and all(old_cats.get(key) == cat for key, cat in cats.items())
             and fresh(old.get("banners", [])) == banners
             and fresh(old.get("permanent", [])) == permanent)
 
@@ -396,6 +478,7 @@ def main(argv=None):
             inspect(data)
             return 0
         banners, permanent = build(data, today)
+        cats = cats_in(banners + permanent, index_cats(data["cats"]))
     except (SourceError, OSError, yaml.YAMLError) as err:
         print(f"ERROR: {err}\ngacha.json was not touched. Try --inspect to see the source.", file=sys.stderr)
         return 1
@@ -407,16 +490,17 @@ def main(argv=None):
 
     add_images(banners + permanent, old)
     print(f"Parsed {len(banners)} banners and {len(permanent)} permanent ones.")
-    if unchanged(old, banners, permanent, today):
+    if unchanged(old, banners, permanent, cats, today):
         print("No banner changes. File left alone.")
         return 0
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps({
+    args.output.write_text(to_json({
         "last_updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "cats": cats,
         "banners": banners,
         "permanent": permanent,
-    }, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    }), "utf-8")
     for b in banners + permanent:
         print(f"  {b['start_date']} to {b['end_date']}  {b['name']} ({len(b['ubers'])} Ubers)")
     print(f"Wrote {args.output}")
