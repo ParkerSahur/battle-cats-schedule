@@ -88,11 +88,25 @@ function setupTheme() {
 
 /* ===== Background ===== */
 const BACKDROP_KEY = "bc-backdrop";
-const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal", "painted"]; // the first is the default
+/* Still pictures in images/stages. `sky` is the color of a picture's top edge, to fill above it. */
+const STAGES = [
+  ["cloud-tops", "Cloud Tops", "#075ad2"], ["grassland", "Grassland", "#1e2a9a"], ["desert", "Desert", "#4695df"],
+  ["ice-cavern", "Ice Cavern", "#000001"], ["sunken-sea", "Sunken Sea", "#46cdf1"], ["ruined-city", "Ruined City", "#bd7633"],
+  ["moon", "Moon", "#040d2a"], ["graveyard", "Graveyard", "#1a3d38"], ["forest", "Forest", "#9ecceb"],
+  ["misty-woods", "Misty Woods", "#ffffff"],
+].map(([id, name, sky]) => ({ choice: `stage-${id}`, name, sky, url: `images/stages/${id}.webp` }));
+// The first is the default.
+const BACKDROPS = ["cosmos", "editorial", "starfield", "minimal", "painted", ...STAGES.map((s) => s.choice)];
 
 /** Which layers each style shows is decided in style.css. */
 function applyBackdrop(style) {
-  document.documentElement.dataset.backdrop = style;
+  const root = document.documentElement;
+  const stage = STAGES.find((s) => s.choice === style);
+  root.dataset.backdrop = stage ? "stage" : style; // the stages share one look
+  if (stage) {
+    $(".stage").style.backgroundColor = stage.sky;
+    $(".stage i").style.backgroundImage = `url("${stage.url}")`;
+  }
   for (const button of document.querySelectorAll("[data-backdrop-choice]")) {
     button.setAttribute("aria-pressed", button.dataset.backdropChoice === style);
   }
@@ -138,7 +152,23 @@ function makeDials() {
   }
 }
 
+/** A button with a small picture for each stage. The pictures load when the panel is opened. */
+function makeStagePicker() {
+  for (const stage of STAGES) {
+    const button = el("button", "stage-choice");
+    button.type = "button";
+    button.dataset.backdropChoice = stage.choice;
+    const picture = el("img");
+    picture.alt = "";
+    picture.loading = "lazy";
+    picture.src = stage.url;
+    button.append(picture, el("span", "", stage.name));
+    $("#stage-picker").append(button);
+  }
+}
+
 function setupBackdrop() {
+  makeStagePicker(); // first, so its buttons are wired up and marked below
   addEventListener("scroll", holdBackdrop, { passive: true });
   makeStars();
   makeDials();

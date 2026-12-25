@@ -75,6 +75,8 @@ Rarity colors (`--rare` slate, `--super` teal, `--uber` amber, `--legend` violet
 
 `.backdrop` (fixed, behind the page) holds the glows, dot grid, stars and grain. The dial is added to each `.hero` by `makeDials()` in `app.js`. The style picked in Customize Colors is saved as `bc-backdrop` and set as `data-backdrop` on `<html>`; `style.css` decides which layers each style shows.
 
+Stage backgrounds are the `STAGES` list in `app.js`, saved as `stage-<id>`. Each picture in `images/stages/` (supplied by the owner) is the original next to its mirror image, so it repeats without a seam.
+
 ## Seed Tracker
 
 - Everything in the `tracker` object is saved in `localStorage` as `bc-tracker`: seed, last cat, banner, Undo history, wishlist, saved seeds and options.

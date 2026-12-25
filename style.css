@@ -143,14 +143,25 @@ body:has([data-view="gacha"][hidden]) .tint { opacity: 0; }
 .scrolling .painted :is(.clouds i, .rays, .halo, .lids) { animation-play-state: paused; }
 /* Room above the title for the eyes, and backing for text that sits on the painting. */
 [data-backdrop="painted"] .hero { padding-top: 150px; }
-[data-backdrop="painted"] :is(.hero, .toolbar .label, #status, #tracker-note, #banner-note, .cards > p, .color-key, .group h2, .spot-nav, footer) { text-shadow: 0 0 4px var(--bg-start), 0 0 10px var(--bg-start), 0 0 18px var(--bg-start); }
-[data-backdrop="painted"] .track { border-radius: 14px; background: color-mix(in srgb, var(--bg-start) 82%, transparent); }
-[data-backdrop="painted"] :is(.track-row) { padding-inline: 8px; }
-[data-backdrop="painted"] :is(.panel, .card, .slide) { background: color-mix(in srgb, var(--bg-start) 78%, transparent); backdrop-filter: none; } /* blur over a moving painting scrolls badly */
-[data-backdrop="painted"] :is(.filters input, .filters .btn, .hit) { background: color-mix(in srgb, var(--bg-start) 80%, transparent); }
+:is([data-backdrop="painted"], [data-backdrop="stage"]) :is(.hero, .toolbar .label, #status, #tracker-note, #banner-note, .cards > p, .color-key, .group h2, .spot-nav, footer) { text-shadow: 0 0 4px var(--bg-start), 0 0 10px var(--bg-start), 0 0 18px var(--bg-start); }
+:is([data-backdrop="painted"], [data-backdrop="stage"]) .track { border-radius: 14px; background: color-mix(in srgb, var(--bg-start) 82%, transparent); }
+:is([data-backdrop="painted"], [data-backdrop="stage"]) :is(.track-row) { padding-inline: 8px; }
+:is([data-backdrop="painted"], [data-backdrop="stage"]) :is(.panel, .card, .slide) { background: color-mix(in srgb, var(--bg-start) 78%, transparent); backdrop-filter: none; } /* blur over a moving painting scrolls badly */
+:is([data-backdrop="painted"], [data-backdrop="stage"]) :is(.filters input, .filters .btn, .hit) { background: color-mix(in srgb, var(--bg-start) 80%, transparent); }
 [data-backdrop="painted"] .filters .btn[aria-pressed="true"] { background: var(--accent); }
 @media (max-width: 899px) { .painted { --eye-y: 195px; --head-w: 760px; } }
 @media (max-width: 600px) { .painted { --eye-y: 172px; --head-w: 500px; } [data-backdrop="painted"] .hero { padding-top: 112px; } }
+
+/* Stage backgrounds: a still picture along the bottom, repeated sideways, with its sky color above.
+   A wash of the theme color keeps the text readable over bright pictures. */
+.stage { display: none; inset: 0; }
+[data-backdrop="stage"] .stage { display: block; }
+[data-backdrop="stage"] :is(.orb, .dot-grid, .stars, .dial) { display: none; }
+.stage i { position: absolute; inset: auto 0 0; height: 72%; background: center bottom / auto 100% repeat-x; mask-image: linear-gradient(transparent, #000 16%); }
+.stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg-start) 62%, transparent), color-mix(in srgb, var(--bg-start) 40%, transparent) 45%, color-mix(in srgb, var(--bg-start) 24%, transparent)); }
+[data-backdrop="stage"] :is(.hero p, .toolbar .label) { color: var(--text); }
+[data-backdrop="stage"] footer { margin-bottom: 16px; }
+[data-backdrop="stage"] footer p { padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--bg-start) 74%, transparent); }
 
 /* Top bar: brand, page switcher, colors */
 .topbar { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-start) 70%, transparent); }
@@ -597,13 +608,17 @@ dialog {
   --text: #eef3fb; --muted: #aab4c5; --line: #394254; --surface: #1c2230; --surface-2: #283043;
 }
 dialog::backdrop { background: rgb(0 0 0 / .25); }
-.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.panel-head { position: sticky; z-index: 1; top: -18px; display: flex; align-items: center; justify-content: space-between; margin: -18px 0 8px; padding: 18px 0 8px; background: #12161f; }
 dialog label { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
 dialog input[type="color"] { width: 64px; height: 40px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 dialog h3 { margin: 10px 0 8px; font-size: .95rem; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 18px; }
 .segmented .btn { min-height: 40px; padding: 0 6px; border-color: transparent; border-radius: 14px; letter-spacing: .04em; text-transform: none; font-size: .8rem; }
 .segmented .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.stage-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.stage-choice { display: grid; gap: 3px; padding: 3px 3px 5px; font-size: .78rem; color: var(--text); background: var(--surface); border: 2px solid transparent; border-radius: 12px; cursor: pointer; }
+.stage-choice img { display: block; width: 100%; height: 58px; object-fit: cover; object-position: left bottom; border-radius: 8px; }
+.stage-choice[aria-pressed="true"] { border-color: var(--accent); }
 .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .presets .btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; white-space: normal; text-align: left; line-height: 1.2; }
 .swatch { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 3px solid; }
