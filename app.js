@@ -187,6 +187,7 @@ const BANNER_ART = {
   "Gals of Summer": "gals-of-summer.png", // also "Gals of Summer: Sunshine" and similar
   "Girls & Monsters": "girls-and-monsters.png",
   "Iron Legion": "iron-legion.png",
+  "Legend Capsule": "legend-capsule.webp",
   "Nekoluga Family": "nekoluga-family.png",
   "Platinum Capsule": "platinum-capsule.png",
   "Red Busters": "red-busters.png",
