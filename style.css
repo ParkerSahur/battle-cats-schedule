@@ -712,6 +712,20 @@ button.cat:hover:not(:disabled) { filter: brightness(1.2); }
 .stat-note { display: block; font-size: .74rem; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--muted); overflow-wrap: anywhere; }
 .stat-note:empty { display: none; }
 
+/* Uber ranking. Gold for the top 10. */
+.rank-badge { padding: 1px 9px; font: 700 .74rem/1.5 Inter, var(--sans); color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; }
+.rank-badge.top { color: #241500; background: var(--gold); border-color: transparent; }
+.rank-panel { display: grid; gap: 6px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.rank-panel.top { border-color: #ffb324; }
+.rank-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; font-size: .82rem; }
+.rank-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.rank-place strong { font-size: 1.6rem; line-height: 1.2; }
+.rank-line { position: relative; height: 6px; margin: 6px 8px 2px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--at), var(--surface-2) var(--at)); }
+.rank-line i { position: absolute; top: 50%; left: var(--at); width: 16px; height: 16px; margin: -8px; border: 3px solid var(--accent); border-radius: 50%; background: var(--text); }
+.rank-panel.top .rank-line { background: var(--gold); }
+.rank-panel.top .rank-line i { border-color: #ffb324; }
+.rank-ends { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); }
+
 /* Where hits land */
 .reach { padding: 0 8px; }
 .reach-line { position: relative; height: 12px; border-radius: 99px; background: var(--surface-2); }
