@@ -18,6 +18,7 @@ Personal static site on Netlify. Plain HTML, CSS and JS: no framework, no build 
 | `images/banners/` | Banner pictures (860 x 240), supplied by the owner |
 | `data/gacha.json` | Generated banner data. Do not edit by hand |
 | `data/cat-stats.json` | Generated raw cat stats. Do not edit by hand |
+| `data/uber-ranking.json` | The Uber ranking from Nio's video. Written by hand, no updater touches it |
 | `scripts/update_gacha.py` | Downloads `bc-en.yaml` and builds `data/gacha.json` |
 | `scripts/update_cat_stats.py` | Builds `data/cat-stats.json` from battlecatsinfo and `bc-en.yaml` |
 | `tests/` | Updater tests, using made-up banners and cats |
@@ -80,6 +81,10 @@ Guaranteed and Step-Up often run for only part of the banner, so each has its ow
 - The game version is Japan's in battlecatsinfo and English in godfat. Only English cats, forms and talents are kept, but a rebalanced cat can show Japan's numbers early. The updater warns about each difference and stops if there are many.
 - Spirits have no English name, so they are called "(summoner) (Spirit)". Anything else without one is "Cat 674 (Form 1)".
 - `allTreasures: false` removes treasures only. The Research upgrade is not a treasure and stays maxed.
+
+## data/uber-ranking.json
+
+`{ source, ranking }`, best first. Each line: `rank`, `id` (the site's cat ID), `name`, and `time`, the second in the video where that cat starts. It came from a list of timestamps the owner pasted. Two cats have `id: null` because the English data does not have them; they keep their number, so the other ranks match the video. Ubers missing from it show "Not ranked". For a newer ranking, replace the lines and `source`; the total is counted from the list.
 
 ## Theme
 

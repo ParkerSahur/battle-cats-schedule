@@ -38,6 +38,7 @@ const CatPages = (() => {
     range: ["Range (longest)", (a, b) => b.shown.stats.range - a.shown.stats.range],
     cost: ["Cost (lowest)", (a, b) => a.shown.stats.cost - b.shown.stats.cost],
     speed: ["Speed (fastest)", (a, b) => b.shown.stats.speed - a.shown.stats.speed],
+    rank: ["Uber ranking (best)", (a, b) => (placeOf(a.id)?.rank ?? 9999) - (placeOf(b.id)?.rank ?? 9999)],
   };
 
   const whole = (n) => Math.round(n).toLocaleString();
@@ -58,6 +59,7 @@ const CatPages = (() => {
     { label: "Cost (Ch. 2)", value: (s) => s.cost, show: (n) => (n ? `${whole(n)}¢` : "—"), better: -1, quick: true },
     { label: "Cooldown", value: (s) => s.rechargeSec, show: secs, better: -1, quick: true },
     { label: "Target", value: (s) => s.targetType, show: String, better: 0 },
+    { label: "Uber ranking", value: (s) => s.rank, show: (n) => (n ? `#${n}` : "—"), better: -1, compareOnly: true },
   ];
 
   /* ===== Loading ===== */
@@ -65,14 +67,32 @@ const CatPages = (() => {
   let loading = null;  // the download in progress
   let units = [];      // one entry per cat for the list
 
+  /* The Uber ranking from Nio's video, in data/uber-ranking.json. It ranks a cat, not a form or a level. */
+  let ranking = null;       // the parsed file, or null if it did not load
+  const places = new Map(); // cat ID -> its line in the ranking
+  const placeOf = (id) => places.get(Number(id));
+
+  /** The page works without the ranking, so a failure here is not passed on. */
+  async function loadRanking() {
+    try {
+      const response = await fetch("data/uber-ranking.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const json = await response.json();
+      for (const place of json.ranking) if (place.id) places.set(place.id, place);
+      ranking = json;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   /** Download the stats the first time they are needed, then keep them. */
   function load() {
-    loading ??= fetch("data/cat-stats.json", { cache: "no-cache" })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((json) => {
+    const stats = () => fetch("data/cat-stats.json", { cache: "no-cache" }).then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    });
+    loading ??= Promise.all([stats(), ranking ?? loadRanking()])
+      .then(([json]) => {
         data = json;
         units = Object.keys(json.cats).map(makeUnit).filter(isPlayable);
       })
@@ -210,6 +230,48 @@ const CatPages = (() => {
     return node;
   }
 
+  /** "#12", gold for the top 10. Null for a cat without a place. */
+  function rankBadge(id) {
+    const place = placeOf(id);
+    if (!place) return null;
+    const badge = el("span", `rank-badge${place.rank <= 10 ? " top" : ""}`, `#${place.rank}`);
+    badge.title = `Number ${place.rank} of ${ranking.ranking.length} in ${ranking.source.author}'s Uber ranking`;
+    return badge;
+  }
+
+  /** The Uber ranking box on a stat sheet: the place, a line from worst to best, and the video. */
+  function rankPanel(id) {
+    if (!ranking || CatStats.RARITIES[data.cats[id].rarity] !== "Uber Rare") return [];
+    const { source, ranking: { length: total } } = ranking;
+    const place = placeOf(id);
+    const box = el("section", `rank-panel${place?.rank <= 10 ? " top" : ""}`);
+    const link = el("a", "", place ? `Watch ${source.author}'s reasons →` : `${source.author}'s video →`);
+    link.href = place ? `${source.url}&t=${place.time}s` : source.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.title = source.title;
+    const head = el("div", "rank-head");
+    head.append(el("p", "label", "Uber ranking"), link);
+    const text = el("p", "rank-place");
+    if (!place) {
+      text.append(el("strong", "", "Not ranked"), el("span", "muted", `Not in ${source.author}'s list of ${total} Ubers`));
+      box.append(head, text);
+      return [box];
+    }
+    const below = Math.round(((total - place.rank) / (total - 1)) * 100);
+    text.append(el("strong", "", `#${place.rank}`), el("span", "muted", `of ${total}${place.rank <= 10 ? " · Top 10" : ""}`));
+    const line = el("div", "rank-line");
+    line.setAttribute("aria-hidden", "true");
+    const dot = el("i");
+    line.style.setProperty("--at", `${below}%`);
+    line.append(dot);
+    const ends = el("div", "rank-ends");
+    ends.setAttribute("aria-hidden", "true");
+    ends.append(el("span", "", `#${total}`), el("span", "", "#1"));
+    box.append(head, text, line, ends);
+    return [box];
+  }
+
   /** A picture of where hits land. The cat stands at 0; enemies come from the right. */
   function reachBar(stats) {
     const areas = stats.effectiveRange ? stats.hits.map((h) => h.range) : [{ min: 0, max: stats.range }];
@@ -337,7 +399,7 @@ const CatPages = (() => {
       update();
     }
 
-    box.append(head, dock, control.node, switches, grid.node, reach, chips, talents);
+    box.append(head, dock, ...rankPanel(view.id), control.node, switches, grid.node, reach, chips, talents);
     redraw();
   }
 
@@ -544,8 +606,12 @@ const CatPages = (() => {
     }
 
     function update() {
-      const [a, b] = sides.map((v) => v && CatStats.compute(formOf(v.id, v.form), { level: v.level, allTreasures: treasures, talents: v.talents }));
-      table.replaceChildren(...STATS.map((stat) => {
+      const [a, b] = sides.map((v) => v && {
+        ...CatStats.compute(formOf(v.id, v.form), { level: v.level, allTreasures: treasures, talents: v.talents }),
+        rank: placeOf(v.id)?.rank ?? null,
+      });
+      const rows = STATS.filter((stat) => stat.label !== "Uber ranking" || a?.rank || b?.rank);
+      table.replaceChildren(...rows.map((stat) => {
         const row = el("div", "versus-row");
         const values = [a, b].map((s) => (s ? stat.value(s) : null));
         const known = values.every((v) => v != null) && stat.better;
@@ -635,7 +701,10 @@ const CatPages = (() => {
       dots.setAttribute("role", "img");
       dots.setAttribute("aria-label", `Targets ${stats.traits.join(", ")}`);
     }
-    tags.append(rarityTag(rarity), dots);
+    tags.append(rarityTag(rarity));
+    const badge = rankBadge(id);
+    if (badge) tags.append(badge);
+    tags.append(dots);
     main.append(el("h3", "", shown.name), tags);
     const numbers = el("dl", "unit-numbers");
     for (const [label, value] of [["HP", stats.hp], ["DPS", stats.dps], ["Range", stats.range]]) {

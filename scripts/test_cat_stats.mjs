@@ -152,3 +152,17 @@ test("short labels for the ability chips", () => {
   // Without treasures there is one time for every trait, not a range.
   assert.ok(short(35, 2, { allTreasures: false }).every((s) => !/\d–\d.*s\)/.test(s)));
 });
+
+test("the Uber ranking: every place once, and each one a different Uber", () => {
+  const { ranking } = JSON.parse(readFileSync(new URL("../data/uber-ranking.json", import.meta.url), "utf8"));
+  assert.deepEqual(ranking.map((r) => r.rank), ranking.map((_, i) => i + 1));
+  const known = ranking.filter((r) => r.id);
+  assert.equal(new Set(known.map((r) => r.id)).size, known.length);
+  for (const { id, name } of known) {
+    assert.equal(data.cats[id].rarity, 4, name);
+    assert.equal(data.cats[id].forms[0].n, name);
+  }
+  // Seen in the video itself.
+  assert.equal(ranking[226].name, "Rin Tohsaka");
+  assert.match(ranking[210].name, /Twinstars/);
+});
