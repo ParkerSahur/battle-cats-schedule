@@ -429,7 +429,11 @@ function setupTrace() {
 function updateMiniBar() {
   const form = $("#track-form").getBoundingClientRect();
   const table = $("#track").getBoundingClientRect();
-  $("#minibar").hidden = !(form.height && form.bottom < 0 && table.bottom > 140 && $("#track .head-row"));
+  const head = $("#track .head-row");
+  // On phones the menu is pinned above, and the bar waits until it can cover the table's own titles.
+  const phone = matchMedia("(max-width: 768px)").matches;
+  const passed = !phone || head?.getBoundingClientRect().top <= $(".site-tabs").getBoundingClientRect().bottom;
+  $("#minibar").hidden = !(form.height && form.bottom < 0 && table.bottom > 140 && head && passed);
 }
 
 /* ===== Seed box: copy, and saved seeds ===== */

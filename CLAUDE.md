@@ -88,7 +88,7 @@ Guaranteed and Step-Up often run for only part of the banner, so each has its ow
 
 ## Theme
 
-The default is Charcoal Gold on the Minimal background. The page switcher (`.site-tabs`) is a bottom bar under 760px and a left sidebar from 1000px. The spotlight ticker is hidden in the Layout section of `style.css`.
+The default is Charcoal Gold on the Minimal background. The page switcher (`.site-tabs`) is pinned under the header up to 768px and a left sidebar from 1000px. The spotlight ticker is hidden in the Layout section of `style.css`.
 
 The font is Be Vietnam Pro, from the Google Fonts link in `index.html`. `--title` (titles) and `--sans` (the rest) in `style.css` choose it. Its digits are not equally wide, so countdowns and live stats use Inter.
 

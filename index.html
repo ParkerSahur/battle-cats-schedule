@@ -108,7 +108,7 @@
       <p class="label" id="last-updated"></p>
       <div class="filters" role="search">
         <input type="search" id="search" placeholder="Banner or Uber" aria-label="Search by banner or Uber name" autocomplete="off">
-        <button type="button" class="btn" id="guaranteed-only" aria-pressed="false">Guaranteed Only</button>
+        <button type="button" class="btn" id="guaranteed-only" aria-pressed="false">Guaranteed<span class="wide-only"> Only</span></button>
       </div>
     </div>
     <p class="muted" id="status" role="status"></p>
@@ -272,7 +272,8 @@
         <input type="search" id="unit-search" placeholder="Cat name or ID" aria-label="Search by any form's name, or by cat ID" autocomplete="off">
         <label class="unit-sort"><span class="label">Sort</span>
           <select id="unit-sort"></select></label>
-        <button type="button" class="btn" id="unit-compare">Compare Two Cats</button>
+        <button type="button" class="btn narrow-only" id="unit-filters-toggle" aria-expanded="false" aria-controls="unit-filters">Filters</button>
+        <button type="button" class="btn" id="unit-compare">Compare<span class="wide-only"> Two Cats</span></button>
       </div>
       <div class="pills" id="unit-rarity" role="group" aria-label="Rarity"></div>
       <div>

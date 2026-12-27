@@ -380,6 +380,8 @@ const CatPages = (() => {
     function update() {
       const stats = CatStats.compute(formOf(view.id, view.form), { level: view.level, allTreasures: view.treasures, talents: view.talents });
       grid.update(stats);
+      const heading = !quick && $(".sheet-name", box.parentElement);
+      if (heading) heading.textContent = `${formOf(view.id, view.form).n} · Lv. ${Math.min(view.level, formOf(view.id, view.form).maxLevel)}`;
       reach.replaceChildren(reachBar(stats));
       chips.replaceChildren(...chipGroups(stats, !quick));
     }
@@ -399,7 +401,9 @@ const CatPages = (() => {
       update();
     }
 
-    box.append(head, dock, ...rankPanel(view.id), control.node, switches, grid.node, reach, chips, talents);
+    const controls = el("div", "sheet-controls");
+    controls.append(control.node, switches);
+    box.append(head, dock, ...rankPanel(view.id), controls, grid.node, reach, chips, talents);
     redraw();
   }
 
@@ -509,12 +513,21 @@ const CatPages = (() => {
     body.append(full);
   }
 
+  function bannersButton(id) {
+    const node = button("btn primary", "", () => findOnBanners(id));
+    node.append(el("span", "wide-only", "Find on "), "Banners →");
+    return node;
+  }
+
   function showCat(id) {
     const body = openDialog(sheet, "Stat sheet");
+    const title = $(".sheet-bar .label", sheet);
+    title.classList.add("wide-only");
+    title.after(el("p", "sheet-name narrow-only"));
     const view = newView(id, nextForm);
     nextForm = null;
     const actions = el("div", "actions sheet-actions");
-    if (state.cats[id]) actions.append(button("btn primary", "Find on Banners →", () => findOnBanners(id)));
+    if (state.cats[id]) actions.append(bannersButton(id));
     actions.append(button("btn", "Compare", () => {
       compareWith = view;
       cameFromList = false;
@@ -655,6 +668,8 @@ const CatPages = (() => {
   function refresh() {
     const active = filter.query.trim() || filter.rarity !== null || filter.traits.size || filter.abilities.size;
     $("#unit-clear").hidden = !active;
+    const used = (filter.rarity !== null) + filter.traits.size + filter.abilities.size + (filter.sort !== $("#unit-sort").options[0]?.value);
+    $("#unit-filters-toggle").textContent = used && $("#unit-sort").options.length ? `Filters (${used})` : "Filters";
     $("#unit-ability-count").textContent = filter.abilities.size;
     $("#unit-ability-count").hidden = !filter.abilities.size;
     if (!data) return;
@@ -759,6 +774,13 @@ const CatPages = (() => {
       [...traitChips, ...abilityChips].forEach((node) => press(node, false));
       rarityButtons[0].click(); // also redraws
     });
+    $("#unit-filters-toggle").addEventListener("click", (e) => { // phones only
+      const form = $("#unit-filters");
+      const from = form.offsetHeight;
+      e.currentTarget.setAttribute("aria-expanded", form.classList.toggle("open"));
+      if (reducedMotion.matches) return;
+      form.animate([{ height: `${from}px`, overflow: "hidden" }, { height: `${form.offsetHeight}px`, overflow: "hidden" }], { duration: 220, easing: "ease-out" });
+    });
     $("#unit-compare").addEventListener("click", () => { cameFromList = true; location.hash = "#stats/compare"; });
     $("#unit-more").addEventListener("click", drawMore);
     // Add the next cards a little before the end of the list is reached.
@@ -810,7 +832,7 @@ const CatPages = (() => {
   document.addEventListener("banners-changed", () => {
     const id = Number(location.hash.match(/^#stats\/cat-(\d+)$/)?.[1]);
     const actions = sheet.open && id && state.cats[id] && $(".actions", sheet);
-    if (actions && !$(".primary", actions)) actions.prepend(button("btn primary", "Find on Banners →", () => findOnBanners(id)));
+    if (actions && !$(".primary", actions)) actions.prepend(bannersButton(id));
   });
 
   return { peek };
